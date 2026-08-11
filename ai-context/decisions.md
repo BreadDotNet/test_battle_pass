@@ -1,0 +1,211 @@
+# Decisions
+
+## D001 — Defer exact design interpretation to the design stage
+
+Status: accepted
+
+Context:
+
+Задание требует снимать точные значения из Figma, а пользователь попросил не начинать работу с Figma на Stage 0 и предоставить источник позже.
+
+Decision:
+
+На Stage 0 фиксируются только подтверждённые PDF требования к дизайну. Размеры, ориентация, визуальные различия состояний, ассеты и точное толкование спорного состояния не угадываются и должны быть извлечены на Stage 3 после подтверждения источника пользователем.
+
+Reason:
+
+Это сохраняет границу текущей стадии и исключает неподтверждённые design assumptions.
+
+## D002 — Minimal project identity and platform scope
+
+Status: accepted
+
+Context:
+
+Задание не задаёт имя Dart package, organization id, bundle id или целевые платформы. Для bootstrap нужны конкретные значения, а отдельные production-идентификаторы для тестового задания не требуются.
+
+Decision:
+
+Создать package `battle_pass` только с Android/iOS scaffold. Оставить сгенерированные идентификаторы `com.example.battle_pass` для Android и `com.example.battlePass` для iOS до появления явного требования изменить их.
+
+Reason:
+
+Имя соответствует предметной области, Android/iOS следуют defaults workflow, а временные идентификаторы не добавляют неподтверждённую production-конфигурацию.
+
+## D003 — Keep the bootstrap dependency set minimal
+
+Status: accepted
+
+Context:
+
+Задание прямо требует `flutter_bloc` (Cubit), но Stage 1 ещё не проектирует state architecture или навигацию.
+
+Decision:
+
+Добавить `flutter_bloc`, не создавая Cubit до Stage 2. Не добавлять router, `equatable`, DI, networking, persistence, code generation или UI-пакеты.
+
+Reason:
+
+Так обязательная зависимость уже закреплена в проекте, а остальные решения остаются привязаны к фактической архитектурной необходимости.
+
+## D004 — Use one server-shaped domain graph for the mock-only task
+
+Status: accepted
+
+Context:
+
+Задание требует server-facing schema и mock-данные, но не требует реальный transport, parsing или backend integration. Параллельные DTO, mapper, repository interface и use cases не имели бы отдельной ответственности.
+
+Decision:
+
+Concrete `BattlePassMockDataSource` возвращает единый typed `BattlePassSeason` с вложенными premium, progress, levels и rewards. Derived facts (`isPurchased`, `hasReachedMaxLevel`, progress fraction) принадлежат domain model. Transport DTO и repository interface не создаются.
+
+Reason:
+
+Это сохраняет явную data boundary и тестируемую модель без дублирования типов и шаблонных абстракций для единственного синхронного mock source.
+
+## D005 — Keep demo scenarios separate from server data
+
+Status: accepted — verify names and visual meaning against Figma at Stage 3
+
+Context:
+
+Задание требует переключать три состояния, но способ переключения и точная семантика «премиум куплен / награда» не заданы.
+
+Decision:
+
+`BattlePassMockScenario` является локальным demo control state и не входит в server contract. Каждый вариант создаёт согласованный `BattlePassSeason`: premium not purchased, premium purchased с доступной наградой текущего уровня или maximum level со всеми полученными наградами. Production-facing UI должен рендериться по `season`, а не проверять scenario enum.
+
+Reason:
+
+Так взаимоисключающие демонстрационные состояния остаются явными, а модель экрана ведёт себя как результат реального server response. Интерпретация premium/reward сохранена как проверяемое решение, а не скрытое предположение.
+
+## D006 — Keep mock state transitions synchronous
+
+Status: accepted
+
+Context:
+
+Текущий source локальный и синхронный; assignment не требует loading/error states.
+
+Decision:
+
+`BattlePassCubit` сразу создаёт initial state и синхронно заменяет его при `selectScenario`. Loading/error variants не добавляются до появления реальной fallible или asynchronous operation.
+
+Reason:
+
+Это делает переходы детерминированными и тестируемыми, не имитируя несуществующую сеть.
+
+## D007 — Extend the linear model through reward tracks, not speculative mechanics
+
+Status: accepted
+
+Context:
+
+Официальные описания Battle Pass показывают повторяющиеся операции: прогресс сезона, free/premium rewards, premium upgrade, claim/auto-claim и дополнительные награды после основной прогрессии. Некоторые реализации используют несколько активных passes или нелинейную sector map. Исходное тестовое задание подтверждает только линейные уровни и free/premium состояния.
+
+Decision:
+
+Обобщить free/premium списки в `BattlePassRewardTrack`, добавить lifecycle сезона и чистое получение вложенной награды. Не вводить без продуктовых правил auto-claim policy, dependencies, post-max model, multiple premium tiers, challenges/XP accrual или sector graph.
+
+Reason:
+
+Reward track снимает жёсткую привязку уровня ровно к двум спискам и покрывает реалистичное ближайшее расширение без превращения модели в универсальный движок. Более сложные механики имеют собственные invariants и должны появляться отдельными сущностями по фактическому требованию.
+
+Research sources:
+
+- [Epic Games: Battle Pass progress and automatic reward claiming](https://www.epicgames.com/help/c-202300000001636/c-202300000001721/how-does-the-progress-for-fortnite-battle-passes-work-a202300000012763?lang=en-US)
+- [Epic Games: rewards after level 100](https://www.epicgames.com/help/c-202300000001636/c-202300000001721/can-i-purchase-additional-rewards-for-the-fortnite-battle-pass-after-reaching-level-100-a202300000020402?lang=en-US)
+- [Supercell: Pass Royale reward tracks](https://support.supercell.com/clash-royale/en/articles/pass-royale-11.html)
+- [EA: Premium Pass](https://help.ea.com/en/articles/ea-sports-fc/premium-pass/)
+- [Call of Duty: sector-based Battle Pass map](https://www.callofduty.com/blog/2022/11/call-of-duty-modern-warfare-II-warzone-2-0-season-01-overview-battle-pass-dmz.html)
+
+## D008 — Keep domain entities open but immutable
+
+Status: accepted
+
+Context:
+
+Пользователь требует сохранить расширяемость и тестируемость сущностей и явно не делать их `final class`. Одновременно мутабельный вложенный graph осложнил бы Cubit transitions, equality и изолированные тесты.
+
+Decision:
+
+Использовать обычные открытые классы с `final`-полями, defensive unmodifiable copies, явной value equality и `copyWith`. Domain operations не мутируют источник и возвращают новые экземпляры. Equality включает `runtimeType`, чтобы наследники могли безопасно расширять value contract.
+
+Reason:
+
+Подход оставляет возможность наследования и тестовых специализаций, но сохраняет предсказуемую value semantics и не требует `equatable`/code generation.
+
+## D009 — Keep automated tests minimal and limited to data/domain
+
+Status: accepted
+
+Context:
+
+Пользователь уточнил общую политику тестирования проекта: писать тесты минимально и только для data/domain слоёв.
+
+Decision:
+
+Поддерживать небольшой набор domain tests для invariants, value semantics и чистых операций, а также data tests для согласованности mock scenarios. Не добавлять и не поддерживать application/Cubit, widget или presentation tests, пока пользователь явно не изменит это решение.
+
+Reason:
+
+Так тестовый scope соответствует прямому указанию пользователя и фокусируется на стабильной логике данных, не расширяя объём задания UI-тестами.
+
+## D010 — Use a minimal custom typed DI registry
+
+Status: accepted
+
+Context:
+
+Дальнейшие routes и providers должны получать зависимости единообразно, но текущему тестовому заданию не нужны scopes, runtime replacement или lifecycle management полноценного DI framework.
+
+Decision:
+
+Использовать собственный `DIContainer` с typed register/get, marker contracts, `DIProvider` и non-listening context lookup. Все app dependencies регистрировать в едином composition root. `BattlePassDataSource` регистрировать по контракту, а screen Cubits создавать отдельно и не хранить в DI.
+
+Reason:
+
+Это делает composition и dependency direction явными, сохраняет тестируемый data source seam и не добавляет неиспользуемую scope infrastructure или внешний DI package.
+
+## D011 — Use direct go_router configuration
+
+Status: accepted
+
+Context:
+
+Задание требует навигацию, но сейчас существует только один реализованный экран, а Tasks route относится к будущей workflow-стадии.
+
+Decision:
+
+Использовать `go_router` 17.5.0 напрямую через один `createRouter()` и `MaterialApp.router`. Пока зарегистрировать только `/`; custom route hierarchy, typed route code generation и преждевременный Tasks route не добавлять.
+
+Reason:
+
+Router lifecycle и будущая навигационная boundary уже определены, но объём остаётся пропорциональным текущему состоянию приложения.
+
+## D012 — Standardize Cubit ownership and presentation API
+
+Status: accepted
+
+Context:
+
+Плоское размещение Cubit/state и inline `BlocProvider` в app shell плохо масштабируются при добавлении routes и presentation bindings.
+
+Decision:
+
+Хранить каждый Cubit в `application/cubit/<name>_cubit/`, а Cubit, state и provider — в отдельных файлах. Provider принадлежит route boundary и создаёт Cubit через `BlocWrapper`. Каждый Cubit объявляет feature-named Builder, Listener, Selector typedefs и static `i(BuildContext)` accessor.
+
+Reason:
+
+Так lifecycle Cubit привязан к экрану, wiring отделён от UI, а presentation получает единый короткий typed API без дополнительных state/effect abstractions.
+
+## Pending Decisions
+
+Следующие решения остаются открытыми после Stage 2:
+
+- внешний вид и размещение demo-контрола переключения состояний;
+- точное визуальное толкование состояния «премиум куплен / награда» после Figma extraction;
+- конкретные взаимодействия и анимации;
+- path и route composition для экрана «Задания»;
+- реализация optional полноценного экрана «Задания».

@@ -1,0 +1,1 @@
+enum PremiumStatus { notPurchased, purchased }
