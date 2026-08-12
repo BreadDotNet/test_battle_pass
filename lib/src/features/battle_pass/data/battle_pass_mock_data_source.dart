@@ -15,18 +15,21 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
         currentLevel: 3,
         currentExperience: 45,
         experienceToNextLevel: 100,
+        availableRewardLevels: const {3},
       ),
       BattlePassMockScenario.premiumPurchasedRewardAvailable => _buildSeason(
         premiumStatus: PremiumStatus.purchased,
-        currentLevel: 6,
+        currentLevel: 4,
         currentExperience: 70,
         experienceToNextLevel: 120,
+        availableRewardLevels: const {4},
       ),
       BattlePassMockScenario.maximumLevel => _buildSeason(
         premiumStatus: PremiumStatus.purchased,
         currentLevel: _maxLevel,
         currentExperience: 0,
         experienceToNextLevel: 0,
+        availableRewardLevels: const {4, 5},
       ),
     };
   }
@@ -36,9 +39,8 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
     required int currentLevel,
     required int currentExperience,
     required int experienceToNextLevel,
+    Set<int> availableRewardLevels = const {},
   }) {
-    final hasReachedMaxLevel = currentLevel >= _maxLevel;
-
     return BattlePassSeason(
       id: 'season-01',
       title: 'Боевой пропуск',
@@ -79,7 +81,7 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
                   status: _rewardStatus(
                     levelNumber: levelNumber,
                     currentLevel: currentLevel,
-                    hasReachedMaxLevel: hasReachedMaxLevel,
+                    availableRewardLevels: availableRewardLevels,
                   ),
                 ),
               ],
@@ -98,7 +100,7 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
                   status: _rewardStatus(
                     levelNumber: levelNumber,
                     currentLevel: currentLevel,
-                    hasReachedMaxLevel: hasReachedMaxLevel,
+                    availableRewardLevels: availableRewardLevels,
                     isPremiumReward: true,
                     isPremiumPurchased:
                         premiumStatus == PremiumStatus.purchased,
@@ -115,18 +117,18 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
   RewardStatus _rewardStatus({
     required int levelNumber,
     required int currentLevel,
-    required bool hasReachedMaxLevel,
+    required Set<int> availableRewardLevels,
     bool isPremiumReward = false,
     bool isPremiumPurchased = false,
   }) {
     if (isPremiumReward && !isPremiumPurchased) {
       return RewardStatus.locked;
     }
-    if (hasReachedMaxLevel || levelNumber < currentLevel) {
-      return RewardStatus.claimed;
-    }
-    if (levelNumber == currentLevel) {
+    if (availableRewardLevels.contains(levelNumber)) {
       return RewardStatus.available;
+    }
+    if (levelNumber <= currentLevel) {
+      return RewardStatus.claimed;
     }
 
     return RewardStatus.locked;

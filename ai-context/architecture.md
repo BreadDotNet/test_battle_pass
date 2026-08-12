@@ -1,16 +1,16 @@
 # Architecture
 
-Status: data/state, domain, routing and dependency-wiring foundations implemented; Figma specification extracted; presentation pending.
+Status: data/state, domain, routing and dependency wiring implemented; Figma specification extracted; all three required primary-screen states are bound to Cubit and available at runtime.
 
 VS Code запуск настроен через `.vscode/launch.json`: конфигурации `Battle Pass (Debug)`, `Battle Pass (Profile)` и `Battle Pass (Release)` используют единый entrypoint `lib/main.dart` и соответствующие Flutter modes.
 
 ## Application Entry Point
 
-`lib/main.dart` создаёт app dependencies через `createAppDependencies()` и передаёт контейнер в `BattlePassApp`. App создаёт `GoRouter` один раз, размещает `DIProvider` над `MaterialApp.router` и освобождает router в `dispose`.
+`lib/main.dart` фиксирует landscape orientations, включает immersive system UI, создаёт app dependencies через `createAppDependencies()` и передаёт контейнер в `BattlePassApp`. App создаёт `GoRouter` один раз, размещает `DIProvider` над `MaterialApp.router` и освобождает router в `dispose`.
 
 ## Navigation
 
-Используется прямой `go_router` config без собственной route hierarchy и code generation. Сейчас зарегистрирован только корневой `/` route. Его builder оборачивает `BattlePassPlaceholderScreen` в route-owned `BattlePassProvider`.
+Используется прямой `go_router` config без собственной route hierarchy и code generation. Сейчас зарегистрирован только корневой `/` route. Его builder оборачивает `BattlePassScreen` в route-owned `BattlePassProvider`.
 
 Обязательный переход на экран «Задания» ещё не реализован. Tasks route и back navigation должны быть добавлены вместе с соответствующей workflow-стадией, а не как пустая преждевременная декларация.
 
@@ -23,7 +23,7 @@ VS Code запуск настроен через `.vscode/launch.json`: конф
 - `src/features/battle_pass/data/` — data source contract, mock implementation и demo scenarios;
 - `src/features/battle_pass/domain/` — server-shaped domain graph и чистые операции;
 - `src/features/battle_pass/application/` — Cubit, state и route-level provider;
-- `src/features/battle_pass/presentation/` — временный bootstrap placeholder.
+- `src/features/battle_pass/presentation/` — fixed-canvas screen, design constants и концептуальные static UI widgets.
 
 ## State Management
 
@@ -33,7 +33,7 @@ VS Code запуск настроен через `.vscode/launch.json`: конф
 
 `BattlePassProvider` получает `BattlePassDataSource` из DI и создаёт screen-scoped Cubit через `BlocWrapper.single`. Cubits не регистрируются как DI singletons. `BlocWrapper.multi` подготовлен для нескольких route-owned providers без ручной вложенности.
 
-`BattlePassState` разделяет локальный demo scenario и production-facing `BattlePassSeason`. Widgets ещё не читают state; presentation binding относится к Stage 5.
+`BattlePassState` разделяет локальный demo scenario и production-facing `BattlePassSeason`. Screen подписывается selector-ом только на `season`; локальный scenario enum доступен отдельному demo control, но не участвует в production-facing visual branching.
 
 ## Data Flow
 
@@ -42,7 +42,16 @@ VS Code запуск настроен через `.vscode/launch.json`: конф
 3. Provider разрешает data source через `context.readDependency<T>()` и создаёт Cubit.
 4. Cubit передаёт выбранный scenario в data source.
 5. Data source создаёт согласованный `BattlePassSeason`; domain model вычисляет derived facts и чистые преобразования.
-6. Cubit публикует `BattlePassState`; будущий UI рендерит `season` и отправляет intents обратно в Cubit.
+6. Cubit публикует `BattlePassState`; screen выбирает `season`, вычисляет visual state из domain facts и рендерит соответствующую композицию.
+7. Долгое нажатие открывает отдельный demo dialog; выбор отправляет `selectScenario` обратно в Cubit и загружает новый coherent mock response.
+
+## Presentation Composition
+
+`BattlePassScreen` центрирует fixed `2320 × 1080` canvas через `FittedBox(BoxFit.contain)`. Letterboxing сохраняет aspect ratio; independent responsive reflow отсутствует. Canvas использует `Stack`, потому что исходный Figma-frame построен на свободных layered coordinates и clipping.
+
+Концептуальные widgets отвечают за background, header, state-driven hero, premium panel, task card и reward rail. `BattlePassViewState` вычисляется из `BattlePassSeason.premium`, progress и statuses текущих rewards; presentation не знает demo enum. Reward cards создаются из state-specific visual-data lists, а повторяющиеся crown badge, level markers, claim states и rail arrows переиспользуются. Сложные navigation/premium/round-button components используют сохранённые composite PNG; hero, task и rewards собираются из original raster fills и Flutter primitives. Figma status/cutout overlay не рендерится: Android system chrome прозрачен, а внешний Flutter/window backdrop продолжает цвет sidebar под системными областями.
+
+Официальный Google Fonts variable asset `Geologica` зарегистрирован локально вместе с OFL license; weights 400/500/600 и Roman axes используются через shared feature typography constants. Presentation зависит от Cubit только через `BattlePassSeason` selector и не содержит animations до Stage 6. Невидимый wrapper открывает demo-selector долгим нажатием и не изменяет размеры canvas.
 
 ## Dependency Injection
 
@@ -131,7 +140,22 @@ lib/
           internal/
             list_equality.dart
         presentation/
-          battle_pass_placeholder_screen.dart
+          battle_pass_screen.dart
+          design/
+            battle_pass_assets.dart
+            battle_pass_design.dart
+          model/
+            battle_pass_view_state.dart
+          widgets/
+            battle_pass_background.dart
+            battle_pass_crown.dart
+            battle_pass_demo_scenario_control.dart
+            battle_pass_header.dart
+            battle_pass_hero.dart
+            battle_pass_locked_hero.dart
+            battle_pass_premium_panel.dart
+            battle_pass_rewards.dart
+            battle_pass_task_card.dart
 test/
   src/features/battle_pass/
     data/
@@ -146,4 +170,6 @@ test/
 - Targets: Android and iOS.
 - Runtime dependencies: Flutter SDK, `flutter_bloc` 9.1.1 and `go_router` 17.5.0.
 - Dev dependencies: `flutter_test` and `flutter_lints` 6.0.0.
+- Bundled font: official Google Fonts `Geologica` variable TTF under SIL OFL 1.1.
+- Runtime orientation: landscape left/right with immersive system UI.
 - VS Code launch targets: Debug, Profile и Release → `lib/main.dart` в соответствующем Flutter mode.

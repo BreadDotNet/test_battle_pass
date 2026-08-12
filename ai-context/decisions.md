@@ -74,7 +74,7 @@ Context:
 
 Decision:
 
-`BattlePassMockScenario` является локальным demo control state и не входит в server contract. Каждый вариант создаёт согласованный `BattlePassSeason`: premium not purchased, premium purchased с доступной наградой текущего уровня или maximum level со всеми полученными наградами. Production-facing UI должен рендериться по `season`, а не проверять scenario enum.
+`BattlePassMockScenario` является локальным demo control state и не входит в server contract. Каждый вариант создаёт согласованный `BattlePassSeason`: premium not purchased, premium purchased с доступной наградой текущего уровня или maximum level с полностью заполненным progress и двумя уровнями доступных наград, как в required reference. Production-facing UI должен рендериться по `season`, а не проверять scenario enum.
 
 Reason:
 
@@ -204,7 +204,6 @@ Reason:
 
 Следующие решения остаются открытыми после Stage 3:
 
-- внешний вид и размещение demo-контрола переключения состояний;
 - конкретные взаимодействия и анимации;
 - path и route composition для экрана «Задания»;
 - реализация optional полноценного экрана «Задания».
@@ -215,12 +214,44 @@ Status: accepted
 
 Context:
 
-Все обязательные Figma frames имеют размер `2320 × 1080`, root free-positioning и clipping. Сложные navigation/status/premium components зависят от вложенных raster fills и icon components, а точность визуального результата важнее responsive reflow.
+Все обязательные Figma frames имеют размер `2320 × 1080`, root free-positioning и clipping. Сложные navigation/premium components зависят от вложенных raster fills и icon components, а точность визуального результата важнее responsive reflow. Пользователь отдельно уточнил, что Figma `StatusBar` с чёрным овалом показывает физический system cutout и не является частью приложения.
 
 Decision:
 
-Использовать в presentation единый design canvas `2320 × 1080`, равномерно масштабировать его целиком и центрировать остаток viewport без независимого reflow. Считать Figma `StatusBar` частью artwork, не добавлять поверх него platform safe padding. Для navigation, status overlay, premium panels и round controls использовать сохранённые composite exports; отдельные original fills применять для decomposed hero/reward layers.
+Использовать в presentation единый design canvas `2320 × 1080`, равномерно масштабировать его целиком и центрировать остаток viewport без независимого reflow. Не рендерить Figma `StatusBar`/чёрный овал и не добавлять для него Flutter safe padding: sidebar backdrop должен продолжаться под прозрачными status/navigation bars и display cutout. Для navigation, premium panels и round controls использовать сохранённые composite exports; отдельные original fills применять для decomposed hero/reward layers.
 
 Reason:
 
 Это сохраняет точные пропорции, crop windows, clipping и сложную графику при разных размерах Flutter viewport, не превращая фиксированный игровой HUD в неподтверждённый responsive layout.
+
+## D014 — Bundle the official variable Geologica font
+
+Status: accepted
+
+Context:
+
+Figma использует только `Geologica Roman` weights 400/500/600, но binary font не входит в REST export и локально отсутствовал. Системный substitute заметно менял бы text metrics и нарушал требование точной вёрстки.
+
+Decision:
+
+Сохранить официальный Google Fonts `Geologica[CRSV,SHRP,slnt,wght].ttf` как project asset, зарегистрировать одну family `Geologica` и выбирать необходимые Roman weights через `FontWeight`. Рядом сохранить исходную SIL OFL 1.1 license. Не добавлять runtime font package или network loading.
+
+Reason:
+
+Variable font содержит нужные Roman/weight axes, воспроизводит Figma typography offline и не добавляет dependency или недетерминированную загрузку при запуске.
+
+## D015 — Derive the evaluated UI from season data and hide demo switching
+
+Status: accepted
+
+Context:
+
+Задание требует переключение трёх демонстрационных состояний, но локальный scenario enum не является частью server contract, а постоянный selector исказил бы evaluated fixed canvas.
+
+Decision:
+
+Screen выбирает из Cubit только `BattlePassSeason`; локальный `BattlePassViewState` выводится из premium ownership, maximum progress и available reward statuses. `BattlePassMockScenario` остаётся только в отдельном demo wrapper: долгое нажатие в любой точке открывает dialog, а закрытый control не рисует overlay и не занимает место.
+
+Reason:
+
+Так production-facing widgets рендерят coherent server-shaped data, Cubit остаётся владельцем deterministic transition, а required UI можно переключать без постоянного debug элемента в screenshot comparison.

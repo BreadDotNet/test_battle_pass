@@ -17,13 +17,25 @@ void main() {
     expect(free.premium.isPurchased, isFalse);
     expect(_currentReward(free, 'premium').status, RewardStatus.locked);
     expect(premium.premium.isPurchased, isTrue);
+    expect(premium.progress.currentLevel, 4);
     expect(_currentReward(premium, 'premium').status, RewardStatus.available);
     expect(maximum.progress.hasReachedMaxLevel, isTrue);
     expect(
       maximum.levels
           .expand((level) => level.allRewards)
-          .every((reward) => reward.status == RewardStatus.claimed),
-      isTrue,
+          .where((reward) => reward.status == RewardStatus.available)
+          .length,
+      4,
+    );
+    expect(
+      maximum.levelByNumber(4)?.allRewards,
+      everyElement(
+        isA<BattlePassReward>().having(
+          (reward) => reward.status,
+          'status',
+          RewardStatus.available,
+        ),
+      ),
     );
   });
 }

@@ -46,7 +46,7 @@ Stage 4 should implement only the three required states. Supplemental frames are
 - Root frames use free positioning (`layoutMode: NONE`) and clip all content.
 - Measurements in this document are Figma pixels relative to the top-left of the frame.
 - Implement on a fixed `2320 × 1080` design canvas and uniformly scale the whole canvas to fit the available Flutter viewport. Center any remaining letterbox area; do not independently reflow columns.
-- The left `StatusBar` overlay is part of the artwork. Do not add platform `SafeArea` padding on top of its dimensions.
+- The left Figma `StatusBar`/oval is a reference for the physical system cutout, not application artwork. Do not render that export or add Flutter `SafeArea` padding; let the sidebar backdrop continue underneath transparent system chrome.
 - The reward viewport is deliberately clipped. Items outside its bounds must remain hidden rather than wrapping.
 
 ## Primary Layout
@@ -57,7 +57,7 @@ These placements are shared by all three required states unless a state differen
 | --- | ---: | ---: | ---: | ---: | --- |
 | Background | about `-2` | `0` | `2320` | `1080` | Full-bleed layered image treatment |
 | Sidebar navigation | `0` | `0` | `295` | `1080` | Composite export available |
-| Status/safe-area overlay | `0` | `0` | `160` | `1080` | Composite export available |
+| System cutout reference | `0` | `0` | `160` | `1080` | Figma reference only; not a Flutter widget |
 | Level and season info | `346` | `37` | `606` | `124` | Level block `130 × 124`; title/timer block starts at local x `167` |
 | Close button | `2140` | `50` | `100` | `100` | Composite export available |
 | Task card | `346` | `220` | `400` | `400` | See component contract |
@@ -68,21 +68,21 @@ These placements are shared by all three required states unless a state differen
 | Right carousel button | `1901` | `808` | `84` | `84` | Always visible |
 | Left carousel button | `346` | `808` | `84` | `84` | Present in purchased/max states |
 
-### Sidebar and Status Overlay
+### Sidebar and System Cutout
 
 - Sidebar root: `295 × 1080`.
 - Internal scroll boundary: x `135`, width `160`, height `1080`.
 - Visible navigation column: x `155`, y `50`, `120 × 980`.
 - Navigation items are `120 × 120`, radius `20`; their icons are normally `72 × 72` or `80 × 80`.
 - Battle Pass is the active item at y `228`; its label begins around y `311`.
-- Use `sidebar_navigation.png` and `safe_area_overlay.png` as the exact Stage 4 visual references. `sidebar_texture.png` is also preserved if the sidebar is later decomposed.
+- Use `sidebar_navigation.png` for the exact Stage 4 navigation appearance. `safe_area_overlay.png` is retained only as a record of the Figma/device reference and must not be rendered. `sidebar_texture.png` is also preserved if the sidebar is later decomposed.
 
 ### Level and Season Information
 
 - Container: `606 × 124` at `(346, 37)`.
 - Level visual: local `(0, 0)`, `130 × 124`.
 - Title/time group: local x `167`, y `19.5`, `439 × 85`.
-- Visible texts: level `4`, XP `50/250`, title `Дай пять!`, timer `0д. 3ч.`.
+- Visible texts in required frame `1:1250`: level `22`, XP `500 / 1600`, title `Дай пять!`, timer `15д 12ч 42м`.
 - Level number uses 42 Semibold. XP uses 22 Medium. Timer uses 26 Medium. Title uses 48 Semibold.
 
 ### Task Card
@@ -169,7 +169,7 @@ The only font family in the required frames is `Geologica Roman`.
 | `GeologicaRoman-SemiBold` | `600` | `42` | `54.6` | `-0.42` |
 | `GeologicaRoman-SemiBold` | `600` | `48` | `44.64` | `-0.48` |
 
-The 48 px title intentionally has a line height smaller than the font size. Preserve the exact casing and punctuation from the reference frames. Font binaries are not embedded in the Figma REST response; exact licensed Regular/Medium/SemiBold files are an implementation prerequisite for Stage 4 and must not be silently replaced with a different family.
+The 48 px title intentionally has a line height smaller than the font size. Preserve the exact casing and punctuation from the reference frames. Font binaries are not embedded in the Figma REST response. Stage 4 resolved this prerequisite with the official Google Fonts Geologica variable TTF: Roman axis plus weights 400/500/600, bundled as `assets/fonts/Geologica-Variable.ttf` under SIL OFL 1.1. SHA-256: `9124d9e88ac6c11d761f35241713a51d68e2c4ebedce0edaca834717a00959ec`.
 
 ## Color and Effect Tokens
 
@@ -221,7 +221,7 @@ All asset paths are relative to this directory. Original image fills retain thei
 | File | Node | Size | Purpose |
 | --- | --- | ---: | --- |
 | `assets/sidebar_navigation.png` | `1:1253` | `295 × 1080` | Exact sidebar/navigation appearance |
-| `assets/safe_area_overlay.png` | `1:1254` | `160 × 1080` | Left status/safe-area artwork |
+| `assets/safe_area_overlay.png` | `1:1254` | `160 × 1080` | Reference-only system cutout visualization; do not render |
 | `assets/premium_locked_panel.png` | `1:1252` | `605 × 690` | Locked premium panel |
 | `assets/level_up_panel_art.png` | `1:1388` | `605 × 690` | Purchased/max premium art |
 | `assets/close_button.png` | `1:1313` | `100 × 100` | Close control |
@@ -245,7 +245,7 @@ Cropping and fitting rules:
 - The locked vest source is `659 × 883` but its visible Figma box is `521 × 521`; it must use the Figma crop/fill treatment.
 - Hero/reward artwork contains large transparent margins and layered glow images. Preserve alpha, layer order and on-canvas bounds.
 - Do not upscale the 256 px reward icons beyond the documented `152 × 152` visible size without filtering.
-- Composite exports are the preferred fidelity source for navigation, status overlay, right panels and controls; original fills remain available for later decomposition or animation.
+- Composite exports are the preferred fidelity source for navigation, right panels and controls; original fills remain available for later decomposition or animation. The status/cutout composite is reference-only.
 
 ## Prototype Interactions Captured for Stage 6
 
@@ -265,13 +265,13 @@ Resolved decisions:
 
 - “Premium purchased / reward” is one combined required frame (`1:1314`).
 - The target is a fixed landscape `2320 × 1080` canvas, not a responsive reflow design.
-- The Figma `StatusBar` is visual content and is not additional Flutter safe-area padding.
+- The Figma `StatusBar`/black oval represents system UI and is not application visual content. Flutter renders the sidebar backdrop beneath transparent system bars without extra safe-area padding.
 - The reward rail is horizontally offset and clipped in purchased/max states; its apparent missing leading content is intentional.
 - Supplemental states and the full Tasks design remain outside Stage 4.
 
 Implementation prerequisites, not design questions:
 
-- Add licensed `Geologica Roman` font files for weights 400, 500 and 600 before judging pixel accuracy.
+- The exact Geologica prerequisite is resolved by the bundled official variable TTF and OFL license.
 - Validate the chosen fixed-canvas scale on the actual test device/emulator; letterboxing is preferable to distorting the layout.
 
 User-editable clarification queue:
@@ -282,4 +282,4 @@ User-editable clarification queue:
 
 ## Stage Boundary
 
-Stage 3 contains documentation and exported visual material only. Flutter presentation code, state binding, interactions, animations and Tasks navigation were intentionally not changed; they belong to later approved stages.
+Stage 3 contained documentation and exported visual material only. Stage 4 implemented the static `premium not purchased` Flutter composition. Stage 5 subsequently bound all three required runtime scenarios to production-facing season data and added a hidden long-press demo selector. Interactions, animations and Tasks navigation remain in later approved stages.

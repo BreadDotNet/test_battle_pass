@@ -73,15 +73,45 @@ Environment: Flutter 3.44.9 stable, Dart 3.12.2.
 - В `design/README.md` зафиксированы source/version, layout, typography, colors, gradients, radii, effects, component dimensions, state differences, clipping, assets, prototype timings и clarification queue.
 - Flutter application code и dependency configuration не изменялись; automated tests не запускались, поскольку Stage 3 меняет только документацию и binary design assets.
 
+## Stage 4 Verification
+
+Environment: Flutter 3.44.9 stable, Dart 3.12.2, Android 13 physical device `2400 × 1080` (`2293 × 1080` app surface because of the device display cutout).
+
+- `flutter pub get` — passed after registering design assets and official Geologica variable font.
+- `dart format --set-exit-if-changed lib test` — passed, 36 files checked, 0 changed.
+- `flutter analyze` — passed, no issues found.
+- `flutter test` — passed, existing 4 data/domain tests; no application/widget tests added.
+- Debug APK assembled, installed and rendered on the connected Android device in landscape immersive mode.
+- Device canvas screenshot was cropped from the physical safe/cutout area, normalized to `2320 × 1080` and compared with `battle_pass_premium_locked.png`.
+- Full-frame ImageMagick RMSE: `3390.89`, normalized `0.0517417`.
+- Visual review confirmed shared layout, background crop, sidebar placement, hero transform, task card, reward clipping, progress rail and right premium panel placement.
+- First render exposed inherited debug underline, an incorrect vest image-transform interpretation and excessive glow; all three were corrected before the recorded comparison.
+
+Stage 4 clarification amendment:
+
+- Пользователь уточнил, что Figma `StatusBar`/чёрный овал — это system cutout, поэтому отдельный overlay удалён, а canvas/window backdrop продолжен под ним.
+- Верхняя и нижняя Android system bars сделаны прозрачными; contrast scrim отключён, запасной фон окна совпадает с sidebar backdrop `#151727`.
+- Приведённый выше RMSE относится к сравнению до этого уточнения и не является актуальной метрикой для системных областей.
+- По явной просьбе пользователя после этой поправки приложение не запускалось; итоговую device-проверку пользователь выполняет самостоятельно.
+
+## Stage 5 Verification
+
+Environment: Flutter 3.44.9 stable, Dart 3.12.2.
+
+- `dart format --set-exit-if-changed lib test` — passed, 40 files checked, 0 changed.
+- `flutter analyze` — passed, no issues found.
+- `flutter test` — passed, existing 4 data/domain tests; no application/widget tests added.
+- Data test закрепляет premium-not-purchased, premium-purchased/reward-available и maximum-level response с двумя уровнями доступных наград.
+- Пользователь вручную открыл long-press demo-selector, переключил все три required runtime states и подтвердил результат сообщением «Да все четко».
+- По просьбе пользователя приложение не запускалось повторно из основной сессии; отдельные screenshot/RMSE comparisons для purchased/reward и maximum-level frames не выполнялись.
+
 ## Not Run
 
-- Запуск на физическом устройстве или эмуляторе — не выполнялся.
-- Android/iOS platform build — не выполнялся.
-- Pixel-level visual comparison работающего Flutter UI с Figma — отложен до UI-реализации.
+- iOS build/device run — не выполнялся.
+- Автоматическое screenshot/RMSE comparison purchased/reward и maximum-level states — не выполнялось; состояния подтверждены пользователем вручную.
 
 ## Future QA Focus
 
-- все обязательные состояния доступны и корректно разведены;
 - точность размеров, отступов, типографики, цветов, радиусов и теней;
 - соответствие целевой ориентации и пропорциям;
 - плавность анимаций без дёрганья;
@@ -91,7 +121,7 @@ Environment: Flutter 3.44.9 stable, Dart 3.12.2.
 
 ## Known Limitations
 
-- Точные design values извлечены, но ещё не реализованы и не сравнивались с работающим Flutter UI.
-- Presentation остаётся bootstrap placeholder и пока не рендерит состояние Cubit.
-- Корневой route работает через `go_router`; Tasks route, UI scenario switch и feature interactions пока отсутствуют.
+- Маленькие vector-only icons (crown, task, timer, gift, progress marker) восстановлены Flutter primitives и могут не совпадать с исходными Figma vectors на уровне отдельных пикселей.
+- Flutter blur/shadow rasterization имеет небольшие отличия от Figma effects; сохранены размеры и визуальная интенсивность после device comparison.
+- Корневой route работает через `go_router`; Tasks route и feature animations/interactions пока отсутствуют.
 - Widget/Cubit tests отсутствуют намеренно в соответствии с текущей testing policy.

@@ -1,6 +1,6 @@
 # Workflow
 
-Current stage: 4
+Current stage: 6
 Status: waiting-for-user
 
 ## Stages
@@ -9,8 +9,8 @@ Status: waiting-for-user
 - [x] 1. Project bootstrap
 - [x] 2. Architecture and data contract
 - [x] 3. Figma design extraction
-- [ ] 4. Static primary UI
-- [ ] 5. State and scenarios
+- [x] 4. Static primary UI
+- [x] 5. State and scenarios
 - [ ] 6. Interactions and animations
 - [ ] 7. Secondary / optional scope
 - [ ] 8. QA and tests
@@ -18,21 +18,22 @@ Status: waiting-for-user
 
 ## Current Stage
 
-Goal: реализовать статический primary Battle Pass UI по извлечённой Figma specification, пока без привязки к Cubit и анимаций.
+Goal: добавить уместные interactions и animations к уже работающим state transitions без изменения required layout.
 
 Acceptance:
 
-- fixed `2320 × 1080` design canvas и uniform viewport scaling реализованы без responsive reflow;
-- статически воспроизведён initial frame `premium not purchased` с точными shared regions, clipping и artwork;
-- UI разложен на переиспользуемые presentation widgets по feature-файлам;
-- reference comparison подтверждает размеры, placement, typography, colors, radii и effects;
-- Cubit binding, demo state switch, task cycling и prototype animations не реализуются до следующих stages.
+- animations purposeful и связаны с существующими состояниями/переходами;
+- state switch, reward availability и task presentation не вызывают layout jumps;
+- не добавляются animation packages, когда достаточно Flutter primitives;
+- не изобретаются product operations вне задания;
+- Tasks navigation и secondary scope не начинаются до Stage 7.
 
 Notes:
 
-- Stage 4 не начинать без явного одобрения пользователя после ручной проверки Stage 3 artifacts.
-- Перед UI работой полностью прочитать `design/README.md` и считать сохранённые references/composites источником визуальной истины.
-- Stage 4 ограничен статическим primary UI; state binding относится к Stage 5, interactions/animations — к Stage 6.
+- Stage 6 не начинать без явного одобрения пользователя после ручной проверки state/scenario binding.
+- Текущий long-press demo control должен оставаться визуально невидимым в evaluated canvas.
+- По текущей project policy application/Cubit/widget tests не добавляются; automated tests остаются только в data/domain.
+- Prototype timings извлечены в `design/README.md`; применять только те из них, которые улучшают required experience без дёрганья.
 
 ## Completed Stages
 
@@ -102,3 +103,27 @@ Notes:
 - В `design/reference/` сохранены три полноразмерных PNG frames, в `design/assets/` — 36 original raster fills и 7 composite exports.
 - Не блокирующие implementation prerequisites и user-editable clarification queue записаны в design specification; дополнительных Figma requests для статического primary UI не требуется.
 - Flutter application code, dependencies и tests не изменялись. Workflow остановлен перед Stage 4.
+
+### Stage 4 — Static primary UI (2026-08-12)
+
+- Перед работой повторно проверены current code, project knowledge и design specification; конфликтующих ручных изменений не обнаружено.
+- Placeholder заменён статическим initial `premium not purchased` screen на fixed `2320 × 1080` canvas с uniform `BoxFit.contain` scaling.
+- Screen разложен на reusable background, header, task, locked hero и data-driven rewards widgets; сложные Figma components используют сохранённые composites.
+- Подключён официальный Geologica variable TTF и его OFL license; приложение зафиксировано в landscape immersive mode.
+- Static screen не читает Cubit и не содержит demo switch, state branches, task cycling или animations.
+- `flutter pub get`, `dart format --set-exit-if-changed lib test`, `flutter analyze` и 4 data/domain tests через `flutter test` прошли успешно.
+- Debug APK запущен на Android `2400 × 1080`; normalized full-frame comparison с Figma reference дал RMSE `0.0517417`, после чего исправлены text decoration, vest crop и избыточный glow.
+- После ручного уточнения пользователя удалён нарисованный Figma `StatusBar`/чёрный овал: sidebar backdrop теперь продолжается под display cutout, верхней и нижней прозрачными system bars; Android contrast scrim отключён.
+- RMSE выше получен до уточнения системных областей. После поправки приложение по просьбе пользователя не запускалось; device-проверка оставлена пользователю, выполнены только статические проверки.
+- Workflow остановлен перед Stage 5.
+
+### Stage 5 — State and scenarios (2026-08-12)
+
+- Current presentation подключён к `BattlePassCubit` через selector `BattlePassSeason`; production-facing canvas не импортирует и не проверяет demo scenario enum.
+- Добавлен derived `BattlePassViewState`, вычисляемый только из premium, progress и reward statuses; он явно различает locked, purchased/reward, purchased и maximum-level views.
+- Реализованы state-driven hero, premium/level panel, task card и reward rail для всех трёх обязательных Figma states.
+- Maximum-level mock сохранён как coherent max-progress response с двумя доступными уровнями наград, соответствующими required reference; data test закрепляет это состояние.
+- Demo-selector отделён в wrapper и открывается долгим нажатием в любой точке; в закрытом виде он не добавляет overlay и не меняет fixed `2320 × 1080` canvas.
+- Пользователь вручную переключил и визуально подтвердил все три runtime states как корректные; по его просьбе приложение повторно не запускалось из основной сессии.
+- Успешно выполнены `dart format --set-exit-if-changed lib test`, `flutter analyze` и 4 data/domain tests через `flutter test`.
+- Animations, task auto-cycling, reward glow transitions и Tasks navigation не реализовывались. Workflow остановлен перед Stage 6.
