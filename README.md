@@ -1,6 +1,6 @@
 # Battle Pass — Flutter Test Task
 
-Тестовое задание на реализацию экрана боевого пропуска по Figma-макету. Завершены анализ, bootstrap, проектирование data/state architecture, расширяемой domain model и базовой routing/DI infrastructure; детальный интерфейс Battle Pass ещё не реализован.
+Тестовое задание на реализацию экрана боевого пропуска по Figma-макету. Завершены анализ, bootstrap, проектирование data/state architecture, расширяемой domain model, базовой routing/DI infrastructure и точная Figma extraction; детальный интерфейс Battle Pass ещё не реализован.
 
 ## Run
 
@@ -29,6 +29,7 @@ flutter run
 - добавлены `go_router`, минимальный typed DI и общий `BlocWrapper`;
 - Cubit создаётся отдельным route-level provider и использует обязательные feature typedefs;
 - добавлены VS Code launch-конфигурации Debug, Profile и Release через `lib/main.dart`;
+- извлечена точная Figma specification трёх обязательных состояний, сохранены reference frames и 43 UI assets;
 - добавлены минимальные тесты только для data и domain слоёв.
 
 ## Required Scope
@@ -110,7 +111,7 @@ rpc BattlePass {
 
 ## Design Source
 
-Макет указан в исходном PDF. Извлечение значений Figma намеренно отложено до Stage 3 и начнётся после того, как пользователь предоставит или подтвердит источник дизайна. Текущий статус описан в `design/README.md`.
+Актуальный источник — Figma file `RsKKL7902AZ38WzSgtzkis`, extraction snapshot version `2386464008905149882`. Точные размеры fixed canvas `2320 × 1080`, layout, typography, colors, эффекты, различия трёх required states, clipping, references и asset inventory записаны в `design/README.md`. На extraction использовано 4 из ограниченных 6 Figma requests.
 
 ## Decisions / Ambiguities
 
@@ -128,7 +129,7 @@ rpc BattlePass {
 - `flutter analyze`;
 - `flutter test`.
 
-Все проверки прошли; `flutter test` выполняет 4 минимальных теста только для data/domain. Запуск на физическом устройстве/эмуляторе и platform builds на этой стадии не выполнялись.
+Все проверки прошли; `flutter test` выполняет 4 минимальных теста только для data/domain. Stage 3 проверен по Figma metadata, трём PNG references и валидности 43 exported PNG assets; application code на этой стадии не менялся, поэтому Flutter checks повторно не запускались. Запуск на физическом устройстве/эмуляторе и platform builds пока не выполнялись.
 
 ## Delivery
 
@@ -136,4 +137,4 @@ rpc BattlePass {
 
 ## AI Usage
 
-ИИ использован для анализа исходного PDF, подготовки project knowledge layer, создания Flutter scaffold, проектирования data contract, mock-сценариев, Cubit state architecture, routing/DI infrastructure, а также исследования типичных расширений Battle Pass и уточнения domain model. Перед сдачей раздел нужно обновить фактическим описанием использования ИИ на всех стадиях; это же описание требуется указать в ответе при отправке задания.
+ИИ использован для анализа исходного PDF, подготовки project knowledge layer, создания Flutter scaffold, проектирования data contract, mock-сценариев, Cubit state architecture, routing/DI infrastructure, исследования типичных расширений Battle Pass, уточнения domain model и извлечения точной Figma specification/asset inventory в условиях ограниченного request budget. Перед сдачей раздел нужно обновить фактическим описанием использования ИИ на всех стадиях; это же описание требуется указать в ответе при отправке задания.

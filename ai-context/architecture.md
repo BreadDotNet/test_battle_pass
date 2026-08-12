@@ -1,6 +1,6 @@
 # Architecture
 
-Status: data/state, domain, routing and dependency-wiring foundations implemented; design and presentation pending.
+Status: data/state, domain, routing and dependency-wiring foundations implemented; Figma specification extracted; presentation pending.
 
 VS Code запуск настроен через `.vscode/launch.json`: конфигурации `Battle Pass (Debug)`, `Battle Pass (Profile)` и `Battle Pass (Release)` используют единый entrypoint `lib/main.dart` и соответствующие Flutter modes.
 

@@ -1,6 +1,6 @@
 # Workflow
 
-Current stage: 3
+Current stage: 4
 Status: waiting-for-user
 
 ## Stages
@@ -8,7 +8,7 @@ Status: waiting-for-user
 - [x] 0. Assignment analysis
 - [x] 1. Project bootstrap
 - [x] 2. Architecture and data contract
-- [ ] 3. Figma design extraction
+- [x] 3. Figma design extraction
 - [ ] 4. Static primary UI
 - [ ] 5. State and scenarios
 - [ ] 6. Interactions and animations
@@ -18,21 +18,21 @@ Status: waiting-for-user
 
 ## Current Stage
 
-Goal: извлечь из Figma точную и долговечную design specification для всех обязательных состояний, не реализуя экран.
+Goal: реализовать статический primary Battle Pass UI по извлечённой Figma specification, пока без привязки к Cubit и анимаций.
 
 Acceptance:
 
-- подтверждён актуальный Figma-источник и изучены все обязательные primary-screen states;
-- в `design/README.md` записаны точные размеры, layout, typography, colors, radii, shadows и component values;
-- различия состояний, scroll/overflow behavior и ambiguities явно описаны;
-- доступные reference screenshots и assets сохранены в `design/`;
-- никакая детальная Flutter-вёрстка не выполнялась.
+- fixed `2320 × 1080` design canvas и uniform viewport scaling реализованы без responsive reflow;
+- статически воспроизведён initial frame `premium not purchased` с точными shared regions, clipping и artwork;
+- UI разложен на переиспользуемые presentation widgets по feature-файлам;
+- reference comparison подтверждает размеры, placement, typography, colors, radii и effects;
+- Cubit binding, demo state switch, task cycling и prototype animations не реализуются до следующих stages.
 
 Notes:
 
-- Stage 3 не начинать без явного одобрения пользователя после ручной проверки Stage 2.
-- Для Stage 3 пользователь должен предоставить или подтвердить актуальный Figma-источник.
-- Stage 3 только документирует дизайн; реализация UI относится к Stage 4.
+- Stage 4 не начинать без явного одобрения пользователя после ручной проверки Stage 3 artifacts.
+- Перед UI работой полностью прочитать `design/README.md` и считать сохранённые references/composites источником визуальной истины.
+- Stage 4 ограничен статическим primary UI; state binding относится к Stage 5, interactions/animations — к Stage 6.
 
 ## Completed Stages
 
@@ -92,3 +92,13 @@ Notes:
 
 - Добавлен `.vscode/launch.json` с конфигурациями `Battle Pass (Debug)`, `Battle Pass (Profile)` и `Battle Pass (Release)` для запуска `lib/main.dart` в соответствующем Flutter mode.
 - README и architecture documentation обновлены; workflow остаётся на Stage 3 в статусе `waiting-for-user`.
+
+### Stage 3 — Figma design extraction (2026-08-12)
+
+- Перед extraction повторно прочитаны project knowledge и current code; конфликтующих ручных изменений не обнаружено.
+- Подтверждена актуальная Figma-копия `RsKKL7902AZ38WzSgtzkis`; использовано 4 из ограниченных 6 REST/MCP requests.
+- Изучены required frames `1:1250`, `1:1314`, `1:1403`; подтверждено, что «премиум куплен / награда» — одно комбинированное состояние.
+- В `design/README.md` сохранены snapshot/version, fixed `2320 × 1080` coordinate system, точные layout/component values, typography, colors, gradients, radii, effects, state differences, clipping и prototype timings.
+- В `design/reference/` сохранены три полноразмерных PNG frames, в `design/assets/` — 36 original raster fills и 7 composite exports.
+- Не блокирующие implementation prerequisites и user-editable clarification queue записаны в design specification; дополнительных Figma requests для статического primary UI не требуется.
+- Flutter application code, dependencies и tests не изменялись. Workflow остановлен перед Stage 4.

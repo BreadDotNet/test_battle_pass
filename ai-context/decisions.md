@@ -66,7 +66,7 @@ Reason:
 
 ## D005 — Keep demo scenarios separate from server data
 
-Status: accepted — verify names and visual meaning against Figma at Stage 3
+Status: accepted — visual meaning verified at Stage 3
 
 Context:
 
@@ -78,7 +78,7 @@ Decision:
 
 Reason:
 
-Так взаимоисключающие демонстрационные состояния остаются явными, а модель экрана ведёт себя как результат реального server response. Интерпретация premium/reward сохранена как проверяемое решение, а не скрытое предположение.
+Так взаимоисключающие демонстрационные состояния остаются явными, а модель экрана ведёт себя как результат реального server response. Figma frame `1:1314` подтвердил, что premium/reward — единое комбинированное состояние.
 
 ## D006 — Keep mock state transitions synchronous
 
@@ -202,10 +202,25 @@ Reason:
 
 ## Pending Decisions
 
-Следующие решения остаются открытыми после Stage 2:
+Следующие решения остаются открытыми после Stage 3:
 
 - внешний вид и размещение demo-контрола переключения состояний;
-- точное визуальное толкование состояния «премиум куплен / награда» после Figma extraction;
 - конкретные взаимодействия и анимации;
 - path и route composition для экрана «Задания»;
 - реализация optional полноценного экрана «Задания».
+
+## D013 — Use a fixed Figma canvas and preserved composite artwork
+
+Status: accepted
+
+Context:
+
+Все обязательные Figma frames имеют размер `2320 × 1080`, root free-positioning и clipping. Сложные navigation/status/premium components зависят от вложенных raster fills и icon components, а точность визуального результата важнее responsive reflow.
+
+Decision:
+
+Использовать в presentation единый design canvas `2320 × 1080`, равномерно масштабировать его целиком и центрировать остаток viewport без независимого reflow. Считать Figma `StatusBar` частью artwork, не добавлять поверх него platform safe padding. Для navigation, status overlay, premium panels и round controls использовать сохранённые composite exports; отдельные original fills применять для decomposed hero/reward layers.
+
+Reason:
+
+Это сохраняет точные пропорции, crop windows, clipping и сложную графику при разных размерах Flutter viewport, не превращая фиксированный игровой HUD в неподтверждённый responsive layout.

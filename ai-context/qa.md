@@ -63,11 +63,21 @@ Environment: Flutter 3.44.9 stable, Dart 3.12.2.
 - `.vscode/launch.json` проверен как валидный JSON.
 - Конфигурации запускают `lib/main.dart` во Flutter Debug, Profile и Release modes.
 
+## Stage 3 Verification
+
+- Подтверждён актуальный Figma file `RsKKL7902AZ38WzSgtzkis`, snapshot version `2386464008905149882`.
+- Использовано 4 из разрешённых 6 Figma REST/MCP requests; оставшиеся 2 не понадобились.
+- Проверены все три обязательных frames: premium not purchased `1:1250`, premium purchased/reward `1:1314`, maximum level `1:1403`.
+- Reference renders имеют валидный PNG RGBA, точный размер `2320 × 1080` и визуально сверены между собой.
+- Сохранены 36 original raster fills и 7 composite exports; все 43 файла распознаны как валидные PNG с ожидаемыми dimensions.
+- В `design/README.md` зафиксированы source/version, layout, typography, colors, gradients, radii, effects, component dimensions, state differences, clipping, assets, prototype timings и clarification queue.
+- Flutter application code и dependency configuration не изменялись; automated tests не запускались, поскольку Stage 3 меняет только документацию и binary design assets.
+
 ## Not Run
 
 - Запуск на физическом устройстве или эмуляторе — не выполнялся.
 - Android/iOS platform build — не выполнялся.
-- Visual comparison с Figma — отложен до Stage 3 и последующей UI-реализации.
+- Pixel-level visual comparison работающего Flutter UI с Figma — отложен до UI-реализации.
 
 ## Future QA Focus
 
@@ -81,7 +91,7 @@ Environment: Flutter 3.44.9 stable, Dart 3.12.2.
 
 ## Known Limitations
 
-- Figma ещё не исследовалась, поэтому точные design checks пока невозможны.
+- Точные design values извлечены, но ещё не реализованы и не сравнивались с работающим Flutter UI.
 - Presentation остаётся bootstrap placeholder и пока не рендерит состояние Cubit.
 - Корневой route работает через `go_router`; Tasks route, UI scenario switch и feature interactions пока отсутствуют.
 - Widget/Cubit tests отсутствуют намеренно в соответствии с текущей testing policy.
