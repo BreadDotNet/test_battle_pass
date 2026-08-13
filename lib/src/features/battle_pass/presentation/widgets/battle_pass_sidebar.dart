@@ -23,34 +23,57 @@ class BattlePassSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.hardEdge,
-      children: [
-        const Positioned.fill(
-          child: ExcludeSemantics(
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const ExcludeSemantics(
             child: Image(
-              image: AssetImage(BattlePassAssets.sidebar),
-              fit: BoxFit.fill,
+              image: AssetImage(BattlePassAssets.sidebarTexture),
+              fit: BoxFit.cover,
+              alignment: Alignment.centerRight,
               filterQuality: FilterQuality.high,
             ),
           ),
-        ),
-        for (final destination in _destinations)
-          Positioned(
-            left: 155,
-            top: destination.top,
-            width: 120,
-            height: 120,
-            child: BattlePassPressable(
-              semanticLabel: destination.label,
-              borderRadius: BorderRadius.circular(20),
-              onPressed: destination.id.isEmpty
-                  ? onBattlePassPressed
-                  : () => onOpenHostFeature(destination.id),
-              child: const SizedBox.expand(),
+          OverflowBox(
+            alignment: Alignment.centerRight,
+            minWidth: 295,
+            maxWidth: 295,
+            child: SizedBox(
+              width: 295,
+              height: 1080,
+              child: Stack(
+                children: [
+                  const Positioned.fill(
+                    child: ExcludeSemantics(
+                      child: Image(
+                        image: AssetImage(BattlePassAssets.sidebar),
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.high,
+                      ),
+                    ),
+                  ),
+                  for (final destination in _destinations)
+                    Positioned(
+                      left: 155,
+                      top: destination.top,
+                      width: 120,
+                      height: 120,
+                      child: BattlePassPressable(
+                        semanticLabel: destination.label,
+                        borderRadius: BorderRadius.circular(20),
+                        onPressed: destination.id.isEmpty
+                            ? onBattlePassPressed
+                            : () => onOpenHostFeature(destination.id),
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -11,9 +11,6 @@ typedef BattlePassSelector<T> =
     BlocSelector<BattlePassCubit, BattlePassState, T>;
 
 final class BattlePassCubit extends Cubit<BattlePassState> {
-  static const _minRewardRailPage = 0;
-  static const _maxRewardRailPage = 1;
-
   BattlePassCubit(BattlePassDataSource dataSource)
     : _dataSource = dataSource,
       super(
@@ -81,32 +78,12 @@ final class BattlePassCubit extends Cubit<BattlePassState> {
     emit(state.copyWith(selectedRewardId: rewardId));
   }
 
-  void previousRewardPage() {
-    _emitRewardRailPage(state.rewardRailPage - 1);
-  }
-
-  void nextRewardPage() {
-    _emitRewardRailPage(state.rewardRailPage + 1);
-  }
-
   void _emitSeason(BattlePassSeason season) {
     if (season == state.season) {
       return;
     }
 
     emit(state.copyWith(season: season));
-  }
-
-  void _emitRewardRailPage(int rewardRailPage) {
-    final clampedRewardRailPage = rewardRailPage.clamp(
-      _minRewardRailPage,
-      _maxRewardRailPage,
-    );
-    if (clampedRewardRailPage == state.rewardRailPage) {
-      return;
-    }
-
-    emit(state.copyWith(rewardRailPage: clampedRewardRailPage));
   }
 
   static BattlePassState _createState(
@@ -116,7 +93,6 @@ final class BattlePassCubit extends Cubit<BattlePassState> {
     return BattlePassState(
       scenario: scenario,
       season: dataSource.load(scenario),
-      rewardRailPage: 0,
       selectedRewardId: null,
     );
   }

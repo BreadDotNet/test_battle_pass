@@ -45,7 +45,7 @@ Stage 4 should implement only the three required states. Supplemental frames are
 - Every required frame is exactly `2320 × 1080`, landscape, ratio `58:27` (`2.148148…`).
 - Root frames use free positioning (`layoutMode: NONE`) and clip all content.
 - Measurements in this document are Figma pixels relative to the top-left of the frame.
-- Implement on a fixed `2320 × 1080` design canvas and uniformly scale the whole canvas to fit the available Flutter viewport. Center any remaining letterbox area; do not independently reflow columns.
+- Treat `2320 × 1080` as the exact wide design-coordinate reference. For other landscape aspect ratios, preserve the same tokens and region relationships through responsive `wide`/`regular`/`compact` metrics; keep every functional zone visible without root scroll or letterboxing.
 - The left Figma `StatusBar`/oval is a reference for the physical system cutout, not application artwork. Do not render that export or add Flutter `SafeArea` padding; let the sidebar backdrop continue underneath transparent system chrome.
 - The reward viewport is deliberately clipped. Items outside its bounds must remain hidden rather than wrapping.
 
@@ -274,8 +274,8 @@ Stage 6 interaction amendment (inferred demo behavior, not extracted product rul
 - purchased CTA advances one level and animates progress/markers;
 - claimable large rewards expose `Забрать`; selected cards use the documented light stroke, and claimed cards collapse to their claimed presentation;
 - max-level secondary action claims every remaining available reward;
-- rail arrows switch between two windows by one documented `234 px` reward step;
-- task action/navigation and Close destinations were deferred from Stage 6; current Stage 7 code routes them to minimal fallback pages without changing their Figma geometry.
+- rail arrows move by one data item; native horizontal drag snaps to the nearest item offset and boundary arrows are hidden;
+- task action/navigation and Close destinations were deferred from Stage 6; Stage 7 routes them to minimal fallback pages without changing their Figma geometry.
 
 ## Ambiguities, Assumptions and Clarification Queue
 
@@ -284,7 +284,7 @@ No blocking visual ambiguity remains for the three required static states.
 Resolved decisions:
 
 - “Premium purchased / reward” is one combined required frame (`1:1314`).
-- The target is a fixed landscape `2320 × 1080` canvas, not a responsive reflow design.
+- The Figma source is a fixed landscape `2320 × 1080` frame; implementation preserves it as the exact wide reference and uses responsive landscape profiles elsewhere.
 - The Figma `StatusBar`/black oval represents system UI and is not application visual content. Flutter renders the sidebar backdrop beneath transparent system bars without extra safe-area padding.
 - The reward rail is horizontally offset and clipped in purchased/max states; its apparent missing leading content is intentional.
 - Supplemental states and the full Tasks design remain outside Stage 4.
@@ -292,7 +292,7 @@ Resolved decisions:
 Implementation prerequisites, not design questions:
 
 - The exact Geologica prerequisite is resolved by the bundled official variable TTF and OFL license.
-- Validate the chosen fixed-canvas scale on the actual test device/emulator; letterboxing is preferable to distorting the layout.
+- Validate wide/regular/compact profiles on representative physical or emulated landscape viewports; functional zones must stay visible without global distortion or root scrolling.
 
 User-editable clarification queue:
 
@@ -302,4 +302,4 @@ User-editable clarification queue:
 
 ## Stage Boundary
 
-Stage 3 contained documentation and exported visual material only. Stage 4 implemented the static `premium not purchased` Flutter composition. Stage 5 bound all three required runtime scenarios to production-facing season data and added a hidden long-press demo selector. Stage 6 added regional state dissolves, animated reward progress and Figma-timed glow loops without changing product state. Current Stage 7 code contains the required minimal Tasks navigation; the optional full Tasks design remains out of scope.
+Stage 3 contained documentation and exported visual material only. Stage 4 implemented the static `premium not purchased` Flutter composition. Stage 5 bound all three required runtime scenarios to production-facing season data and added a hidden long-press demo selector. Stage 6 added regional state dissolves, animated reward progress and Figma-timed glow loops. Stage 7 added and verified required minimal Tasks navigation. Stage 7A replaced fixed letterboxing with responsive landscape profiles and a lazy interactive reward rail while retaining `2320 × 1080` as the exact wide reference; optional full Tasks design remains out of scope.

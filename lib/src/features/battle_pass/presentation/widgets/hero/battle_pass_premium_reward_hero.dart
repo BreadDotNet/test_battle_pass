@@ -10,7 +10,7 @@ class BattlePassPremiumRewardHero extends StatelessWidget {
     return Stack(
       children: [
         Positioned(
-          left: 1019,
+          left: 97,
           top: 68,
           width: 512,
           height: 512,
@@ -21,7 +21,7 @@ class BattlePassPremiumRewardHero extends StatelessWidget {
           ),
         ),
         const Positioned(
-          left: 922,
+          left: 0,
           top: 595,
           width: 758,
           height: 96,

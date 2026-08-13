@@ -11,7 +11,7 @@ class BattlePassMaximumLevelHero extends StatelessWidget {
     return Stack(
       children: [
         Positioned(
-          left: 1006,
+          left: 84,
           top: 85,
           width: 521,
           height: 521,
@@ -22,7 +22,7 @@ class BattlePassMaximumLevelHero extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: 1160.5,
+          left: 238.5,
           top: 644,
           width: 214,
           height: 47,

@@ -131,12 +131,12 @@ class _BattlePassLargeRewardCardState extends State<BattlePassLargeRewardCard>
             height: 50,
             child: BattlePassRewardBadgeView(type: widget.visual.badge),
           ),
-          const Positioned(
+          Positioned(
             left: 145,
             top: 92,
             width: 69,
             height: 36,
-            child: BattlePassQuantityBadge(),
+            child: BattlePassQuantityBadge(amount: widget.visual.amount),
           ),
           if (widget.visual.rewardId case final rewardId?)
             Positioned(

@@ -6,6 +6,30 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
   const BattlePassMockDataSource();
 
   static const _maxLevel = 10;
+  static const _freeRewardAssetKeys = [
+    'reward_acc_14129',
+    'reward_fuel',
+    'reward_pass',
+    'reward_acc_11199',
+    'reward_acc_11193',
+    'reward_acc_11192',
+    'reward_acc_11200',
+    'reward_acc_11211',
+    'reward_lollipop',
+    'final_vehicle',
+  ];
+  static const _premiumRewardAssetKeys = [
+    'reward_acc_11193',
+    'reward_lollipop',
+    'reward_acc_11200',
+    'reward_acc_14129',
+    'reward_acc_14129',
+    'reward_acc_11258',
+    'reward_acc_11192',
+    'reward_acc_11211',
+    'reward_pass',
+    'final_vehicle',
+  ];
 
   @override
   BattlePassSeason load(BattlePassMockScenario scenario) {
@@ -84,7 +108,7 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
                   id: 'free-$levelNumber',
                   kind: RewardKind.currency,
                   title: 'Монеты',
-                  iconAssetKey: 'reward_coin',
+                  iconAssetKey: _freeRewardAssetKeys[index],
                   amount: levelNumber * 100,
                   status: _rewardStatus(
                     levelNumber: levelNumber,
@@ -103,7 +127,7 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
                   id: 'premium-$levelNumber',
                   kind: RewardKind.booster,
                   title: 'Премиум-награда',
-                  iconAssetKey: 'reward_premium',
+                  iconAssetKey: _premiumRewardAssetKeys[index],
                   amount: 1,
                   status: _rewardStatus(
                     levelNumber: levelNumber,

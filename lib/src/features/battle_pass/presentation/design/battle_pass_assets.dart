@@ -3,6 +3,7 @@ abstract final class BattlePassAssets {
 
   static const background = '$_root/background_photo_secondary.png';
   static const sidebar = '$_root/sidebar_navigation.png';
+  static const sidebarTexture = '$_root/sidebar_texture.png';
   static const premiumLockedPanel = '$_root/premium_locked_panel.png';
   static const levelUpPanel = '$_root/level_up_panel_art.png';
   static const lockedVest = '$_root/hero_locked_vest.png';

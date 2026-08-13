@@ -11,72 +11,93 @@ class BattlePassHeader extends StatelessWidget {
     return SizedBox(
       width: 606,
       height: 130,
-      child: Stack(
-        clipBehavior: Clip.none,
+      child: Row(
         children: [
-          const Positioned(
-            left: 15,
-            top: 0,
-            width: 100,
-            height: 100,
-            child: CustomPaint(painter: _LevelProgressPainter()),
-          ),
-          Positioned(
-            left: 24,
-            top: 27,
-            width: 83,
-            height: 55,
-            child: Center(
-              child: Text('22', style: BattlePassDesign.semibold42()),
-            ),
-          ),
-          Positioned(
-            left: 7,
-            top: 103,
-            width: 116,
-            height: 27,
-            child: Text(
-              '500 / 1600',
-              style: BattlePassDesign.medium22(
-                BattlePassDesign.primaryText.withValues(alpha: 0.6),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 167,
-            top: 19.5,
-            width: 193,
-            height: 32,
-            child: Row(
+          SizedBox(
+            width: 130,
+            height: 130,
+            child: Stack(
               children: [
-                Icon(
-                  Icons.schedule_rounded,
-                  size: 32,
-                  color: BattlePassDesign.primaryText.withValues(alpha: 0.4),
+                const Positioned(
+                  left: 15,
+                  top: 0,
+                  width: 100,
+                  height: 100,
+                  child: CustomPaint(painter: _LevelProgressPainter()),
                 ),
-                const SizedBox(width: 14),
-                Text(
-                  '15д 12ч 42м',
-                  style: BattlePassDesign.medium26(
-                    BattlePassDesign.primaryText.withValues(alpha: 0.4),
+                Positioned(
+                  left: 24,
+                  top: 27,
+                  width: 83,
+                  height: 55,
+                  child: Center(
+                    child: Text('22', style: BattlePassDesign.semibold42()),
+                  ),
+                ),
+                Positioned(
+                  left: 7,
+                  top: 103,
+                  width: 116,
+                  height: 27,
+                  child: Text(
+                    '500 / 1600',
+                    style: BattlePassDesign.medium22(
+                      BattlePassDesign.primaryText.withValues(alpha: 0.6),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          Positioned(
-            left: 167,
-            top: 59.5,
+          const SizedBox(width: 37),
+          SizedBox(
             width: 439,
-            height: 45,
-            child: ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: (bounds) => const LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [Color(0xFFD63A26), Color(0xFFEF6429)],
-              ).createShader(bounds),
-              child: Text('Дай пять!', style: BattlePassDesign.semibold48()),
+            height: 130,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 19.5),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    height: 32,
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.schedule_rounded,
+                          size: 32,
+                          color: BattlePassDesign.primaryText.withValues(
+                            alpha: 0.4,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Text(
+                          '15д 12ч 42м',
+                          style: BattlePassDesign.medium26(
+                            BattlePassDesign.primaryText.withValues(alpha: 0.4),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 45,
+                    width: 439,
+                    child: ShaderMask(
+                      blendMode: BlendMode.srcIn,
+                      shaderCallback: (bounds) => const LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [Color(0xFFD63A26), Color(0xFFEF6429)],
+                      ).createShader(bounds),
+                      child: Text(
+                        'Дай пять!',
+                        style: BattlePassDesign.semibold48(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

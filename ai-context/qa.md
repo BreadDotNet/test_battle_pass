@@ -123,7 +123,7 @@ Stage 6 interaction amendment:
 - `flutter analyze` — passed, no issues found.
 - `flutter test` — passed, 7 data/domain tests; no application/widget tests added.
 - Domain tests дополнительно проверяют purchase premium, one-level progress transition и claim-all.
-- Static integration review подтвердил Cubit intents для purchase, level-up, selection, single/all claim и bounded rail navigation; invalid taps guarded as no-op.
+- На момент amendment static integration review подтвердил Cubit intents для purchase, level-up, selection, single/all claim и bounded rail navigation; Stage 7A позже перенёс navigation в presentation-owned scroll.
 - Data contract reconciliation: `experienceToNextLevel` после level-up вычисляется как разница соседних cumulative `Level.requiredExperience` thresholds.
 - По прежнему выбору пользователя приложение не запускалось; все hit areas и последовательности взаимодействий требуют ручной device-проверки.
 
@@ -138,7 +138,7 @@ Environment: Flutter 3.44.9 stable, Dart 3.12.2.
 - Каждый Dart-файл с Widget declaration содержит ровно один Widget-класс; приватные `State` и `CustomPainter` остаются рядом с владельцем.
 - Все route-level classes находятся в `presentation/pages/`; старые `*Screen` symbols/files и прежние flat imports отсутствуют.
 - При первой проверке data test обнаружил stale expectation: premium mock task имеет progress `8 / 10` и ещё не claimable. Assertion приведён к фактическому mock contract (`progress == 8`, `canClaimExperience == false`), application behavior не менялось.
-- Runtime/device запуск не выполнялся: рефакторинг структурный, а навигация Stage 7 всё ещё ожидает ручной проверки.
+- На момент presentation structure amendment runtime/device запуск не выполнялся; последующий Stage 7A device-check закрыл navigation verification и подтвердил adaptive wide layout.
 
 ## Not Run
 
@@ -146,7 +146,7 @@ Environment: Flutter 3.44.9 stable, Dart 3.12.2.
 - Автоматическое screenshot/RMSE comparison purchased/reward и maximum-level states — не выполнялось; состояния подтверждены пользователем вручную.
 - Runtime/device-проверка Stage 6 animations — не выполнялась; оставлена пользователю.
 - Runtime/device-проверка Stage 6 button mechanics — не выполнялась; оставлена пользователю.
-- Runtime/device-проверка Stage 7 routes после presentation structure amendment — не выполнялась.
+- Runtime/device-проверка Stage 7 routes после presentation structure amendment — выполнена в Stage 7A.
 
 ## Future QA Focus
 
@@ -163,5 +163,19 @@ Environment: Flutter 3.44.9 stable, Dart 3.12.2.
 - Маленькие vector-only icons (crown, task, timer, gift, progress marker) восстановлены Flutter primitives и могут не совпадать с исходными Figma vectors на уровне отдельных пикселей.
 - Flutter blur/shadow rasterization имеет небольшие отличия от Figma effects; сохранены размеры и визуальная интенсивность после device comparison.
 - Task content/pager auto-rotation намеренно не добавлена: alternative content variants не зафиксированы, а выдумывание новых данных вышло бы за Stage 6.
-- Полноценный Tasks UI не реализован; required route использует минимальный placeholder и ожидает ручной device-check.
+- Полноценный Tasks UI не реализован; required route использует компактный landscape placeholder, проверенный на Android.
 - Widget/Cubit tests отсутствуют намеренно в соответствии с текущей testing policy.
+
+## Stage 7A Adaptive Layout Verification
+
+Environment: Flutter 3.44.9 stable, Dart 3.12.2, Android 13 physical device `2400 × 1080`.
+
+- `dart format lib test` — passed.
+- `flutter analyze` — passed, no issues found.
+- `flutter test` — passed, 8 existing data/domain tests; application/widget tests не добавлялись.
+- Android debug app собран, установлен и запущен в landscape; initial `premium not purchased` wide profile визуально сверен с reference geometry.
+- Reward rail использует lazy `SliverList.builder`; initial markers/progress видимы, left arrow скрыта на min extent, right arrow активна.
+- Native horizontal swipe с последующим `ScrollEnd` snap проверен; rail остановился на ближайшем item offset, markers/progress сместились синхронно, обе стрелки получили корректное состояние.
+- Tasks action открывает compact landscape placeholder без overflow; экранная и системная кнопки Back возвращают в Battle Pass.
+- При runtime-проверке исправлены два дефекта: обращение к `maxScrollExtent` до появления scroll dimensions и loose-constraints у markers/progress overlay.
+- iOS и отдельные physical regular/compact viewports не запускались; это остаётся Stage 8 QA scope.

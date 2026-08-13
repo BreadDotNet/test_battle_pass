@@ -1,6 +1,6 @@
 # Workflow
 
-Current stage: 7
+Current stage: 8
 Status: waiting-for-user
 
 ## Stages
@@ -12,29 +12,30 @@ Status: waiting-for-user
 - [x] 4. Static primary UI
 - [x] 5. State and scenarios
 - [x] 6. Interactions and animations
-- [ ] 7. Secondary / optional scope
+- [x] 7. Secondary / optional scope
+- [x] 7A. Adaptive layout and interactive reward rail
 - [ ] 8. QA and tests
 - [ ] 9. Delivery documentation
 
 ## Current Stage
 
-Goal: реализовать обязательную навигацию с Battle Pass на минимальный экран «Задания» и рабочий возврат, не ухудшая primary experience.
+Goal: выполнить итоговую QA-проверку реализованного required scope без расширения optional Tasks UI.
 
 Acceptance:
 
-- action «Задания» на главном экране открывает отдельный route;
-- минимальный Tasks screen содержит понятный placeholder и кнопку «Назад»;
-- системный и экранный back возвращают на Battle Pass;
-- route/provider ownership остаётся явным и не дублирует Battle Pass Cubit;
-- optional full Tasks UI реализуется только при отдельном решении внутри Stage 7.
+- повторить static checks и data/domain tests на финальном дереве;
+- проверить три required demo states и primary interactions на целевых landscape viewport;
+- проверить overflow, clipping, safe insets и reward rail на wide/regular/compact профилях;
+- зафиксировать оставшиеся platform/device limitations без добавления optional scope;
+- подготовить Stage 9 только после отдельного checkpoint.
 
 Notes:
 
-- Обязательный navigation fallback уже присутствует в текущем коде; Stage 7 остаётся незавершённой до ручной проверки и явного stage checkpoint.
-- Полноценный Figma Tasks screen не реализовывать без отдельного решения: минимальный Tasks placeholder уже покрывает required scope.
-- Текущий long-press demo control и Stage 6 motion должны сохраниться без изменений.
+- Stage 7 navigation и Stage 7A adaptive layout уже завершены; не повторять их реализацию без найденного дефекта.
+- Полноценный Figma Tasks screen не реализовывать без отдельного решения: компактный landscape placeholder уже покрывает required scope.
+- Текущий long-press demo control, Stage 6 motion и presentation-owned rail scroll должны сохраниться.
 - По текущей project policy application/Cubit/widget tests не добавляются; automated tests остаются только в data/domain.
-- Presentation structure amendment переносит route-level UI в `pages/` и хранит каждый Widget-класс в отдельном файле; стадия от этого не продвигается.
+- Не начинать Stage 8 без явного разрешения пользователя.
 
 ## Completed Stages
 
@@ -142,10 +143,26 @@ Notes:
 #### Amendment — Primary button mechanics and interaction state (2026-08-12)
 
 - После обратной связи пользователя Stage 6 расширен от visual polish до реальных primary-screen mechanics.
-- Cubit получил intents покупки premium, повышения уровня, выбора/получения одной награды, получения всех доступных наград и переключения двух позиций reward rail.
+- На момент amendment Cubit получил intents покупки premium, повышения уровня, выбора/получения наград и двухпозиционного rail; Stage 7A позже перенёс rail offset в presentation `ScrollController`.
 - Pure `BattlePassSeason` operations immutable-образом меняют premium, progress и nested reward statuses; invalid/repeated UI actions безопасно игнорируются.
 - Покупка открывает premium rewards уже достигнутых уровней; level-up открывает доступные rewards ровно нового уровня и вычисляет XP до следующего как разницу cumulative thresholds.
 - Нажимаемые области соответствуют существующим Figma buttons/cards и используют press feedback; сценарий можно повторно выбрать в hidden dialog, чтобы сбросить все локальные изменения.
 - Task action/navigation и root Close не получили выдуманных операций: Tasks остаётся Stage 7, а у корневого экрана нет подтверждённого parent destination.
 - `dart format --set-exit-if-changed lib test`, `flutter analyze` и 7 data/domain tests через `flutter test` прошли успешно; runtime-проверка оставлена пользователю.
 - Workflow остаётся остановленным перед Stage 7.
+
+### Stage 7 — Secondary / optional scope (2026-08-13)
+
+- Required action «Задания» открывает отдельный minimal Tasks route; экранная и системная кнопки Back проверены на физическом Android.
+- Landscape placeholder переразложен в компактную horizontal card, поэтому на высоте `1080` отсутствует `RenderFlex overflow`; полный Figma Tasks UI остаётся optional.
+- Close и sidebar fallback routes сохранены, а ownership Battle Pass Cubit остаётся только у корневого Battle Pass route.
+
+### Stage 7A — Adaptive layout and interactive reward rail (2026-08-13)
+
+- По отдельному запросу пользователя fixed letterboxed canvas заменён responsive landscape profiles `wide`, `regular`, `compact`; Figma `2320 × 1080` остаётся точной design-coordinate reference для wide profile.
+- Root composition использует `Row`, `Column`, `Expanded`, `Padding`, `Align` и region-local scaling; `Stack`/`Positioned` оставлены только для реальных overlay и layered-art задач.
+- Full-bleed background и sidebar учитывают physical cutout/system insets без искусственной отрисовки Figma status overlay; Android/iOS зафиксированы в landscape-only orientations.
+- Награды строятся из domain data через horizontal `CustomScrollView` + lazy `SliverList.builder`; scroll offset принадлежит presentation, поддерживаются drag, nearest-item snap, одношаговые стрелки и pinned final reward.
+- Compact profile сохраняет sidebar/header/task/hero/premium/reward zones без root scroll; точная Geologica typography принудительно не масштабируется системным text scaler.
+- На физическом Android `2400 × 1080` проверены initial rail, markers/progress overlay, drag/snap, обе стрелки и Tasks navigation/back; обнаруженные pre-layout scroll extent и landscape Tasks overflow исправлены.
+- `dart format lib test`, `flutter analyze` и 8 data/domain tests проходят; Stage 8 оставлен следующей отдельной стадией.

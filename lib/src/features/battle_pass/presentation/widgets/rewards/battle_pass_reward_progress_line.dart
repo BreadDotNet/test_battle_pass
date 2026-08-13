@@ -10,7 +10,7 @@ class BattlePassRewardProgressLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: filledWidth, end: filledWidth),
+      tween: Tween(end: filledWidth),
       duration: BattlePassMotion.smartDuration(context),
       curve: Curves.easeOut,
       builder: (context, animatedWidth, child) {

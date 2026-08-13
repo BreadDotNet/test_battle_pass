@@ -30,7 +30,7 @@ flutter run
 - Cubit создаётся отдельным route-level provider и использует обязательные feature typedefs;
 - добавлены VS Code launch-конфигурации Debug, Profile и Release через `lib/main.dart`;
 - извлечена точная Figma specification трёх обязательных состояний, сохранены reference frames и 43 UI assets;
-- initial `premium not purchased` frame реализован как reusable Flutter composition на fixed `2320 × 1080` canvas;
+- initial `premium not purchased` frame сохраняет точную Figma geometry на `2320 × 1080`, а wide/regular/compact profiles адаптируют composition к другим landscape viewport;
 - все три required states подключены к Cubit через production-facing season data;
 - скрытый long-press demo-selector переключает сценарии, не добавляя постоянный элемент в evaluated canvas;
 - добавлены regional state dissolves, animated reward progress и ненавязчивые glow loops с reduced-motion fallback;
@@ -38,7 +38,8 @@ flutter run
 - task card получает mock/domain-данные, а max-state action получает опыт и переводит задачу в claimed;
 - action «Задания» открывает отдельный route с empty state, экранным и системным возвратом;
 - Close, hero info controls и пункты sidebar получили press feedback и осмысленные secondary fallback destinations;
-- подключены официальный Geologica variable font, landscape immersive mode и uniform viewport scaling;
+- подключены официальный Geologica variable font без system text scaling, landscape-only immersive mode и responsive constraint-based scaling;
+- reward rail строится лениво из domain data через horizontal sliver list, поддерживает drag, nearest-item snap, одношаговые стрелки и pinned final reward;
 - добавлены минимальные тесты только для data и domain слоёв.
 
 ## Required Scope
@@ -58,7 +59,7 @@ flutter run
 
 ## Architecture
 
-`main.dart` фиксирует landscape immersive presentation, создаёт app dependencies через единый composition root и запускает `BattlePassApp` с `MaterialApp.router`. Минимальный typed DI предоставляет `BattlePassDataSource`, а только корневой Battle Pass route создаёт feature Cubit через `BattlePassProvider`; secondary routes не дублируют его ownership. Route-level UI хранится в `presentation/pages/`, а каждый именованный Widget-класс — в отдельном публичном feature-файле; составные Battle Pass области сгруппированы по hero, premium panel, rewards и task card. Concrete mock source возвращает server-shaped `BattlePassSeason`; derived-состояния и чистые преобразования вычисляются domain model, а Cubit хранит выбранный demo-сценарий отдельно от данных сезона. Открытые domain-классы используют `final`-поля, value equality, неизменяемые коллекции и `copyWith`. Fixed-canvas UI выводит visual state из premium, progress, task и reward data; UI-only selection/rail page остаются в Cubit state, а demo enum изолирован в невидимом long-press wrapper. Purchase, level-up, task/reward claim выполняются pure season operations; invalid actions игнорируются. Анимации принадлежат presentation layer: fixed regions cross-fade-ятся внутри прежних bounds, reward progress tween-ится внутри стабильного rail subtree, а continuous glows отключаются через reduced-motion/TickerMode policy.
+`main.dart` фиксирует landscape immersive presentation, создаёт app dependencies через единый composition root и запускает `BattlePassApp` с `MaterialApp.router`. Минимальный typed DI предоставляет `BattlePassDataSource`, а только корневой Battle Pass route создаёт feature Cubit через `BattlePassProvider`; secondary routes не дублируют его ownership. Route-level UI хранится в `presentation/pages/`, а каждый именованный Widget-класс — в отдельном публичном feature-файле; составные Battle Pass области сгруппированы по hero, premium panel, rewards и task card. Concrete mock source возвращает server-shaped `BattlePassSeason`; derived-состояния и чистые преобразования вычисляются domain model, а Cubit хранит выбранный demo-сценарий отдельно от данных сезона. Открытые domain-классы используют `final`-поля, value equality, неизменяемые коллекции и `copyWith`. UI выводит visual state из premium, progress, task и reward data; `BattlePassLayoutMetrics` распределяет основные зоны через constraint-based wide/regular/compact profiles, сохраняя `2320 × 1080` как точный wide reference. Reward selection остаётся в Cubit, а presentation-only scroll offset — в локальном `ScrollController`; demo enum изолирован в невидимом long-press wrapper. Purchase, level-up, task/reward claim выполняются pure season operations; invalid actions игнорируются. Анимации принадлежат presentation layer: стабильные regions cross-fade-ятся внутри прежних bounds, reward progress tween-ится в lazy rail overlay, а continuous glows отключаются через reduced-motion/TickerMode policy.
 
 ## Data Contract
 
@@ -132,7 +133,7 @@ rpc BattlePass {
 
 ## Design Source
 
-Актуальный источник — Figma file `RsKKL7902AZ38WzSgtzkis`, extraction snapshot version `2386464008905149882`. Точные размеры fixed canvas `2320 × 1080`, layout, typography, colors, эффекты, различия трёх required states, clipping, references и asset inventory записаны в `design/README.md`. На extraction использовано 4 из ограниченных 6 Figma requests.
+Актуальный источник — Figma file `RsKKL7902AZ38WzSgtzkis`, extraction snapshot version `2386464008905149882`. Точный wide reference `2320 × 1080`, responsive profile contract, layout, typography, colors, эффекты, различия трёх required states, clipping, references и asset inventory записаны в `design/README.md`. На extraction использовано 4 из ограниченных 6 Figma requests.
 
 ## Decisions / Ambiguities
 
@@ -150,7 +151,7 @@ rpc BattlePass {
 - `flutter analyze`;
 - `flutter test`.
 
-Все проверки прошли; после presentation structure amendment format-check охватывает 83 Dart-файла, `flutter analyze` не находит проблем, а `flutter test` выполняет 8 минимальных тестов только для data/domain. Static initial UI был собран в debug APK и проверен на Android `2400 × 1080`; normalized full-frame comparison с Figma `premium not purchased` reference дал RMSE `0.0517417`. После Stage 5 пользователь вручную переключил и подтвердил все три runtime states. Runtime/device-проверка Stage 6 mechanics и Stage 7 navigation после структурного рефакторинга оставлена для отдельного QA-этапа; iOS пока не проверялся.
+Все проверки прошли: `dart format --set-exit-if-changed lib test`, `flutter analyze` и 8 минимальных data/domain тестов. Static initial UI ранее сравнен с Figma reference на Android `2400 × 1080` с RMSE `0.0517417`; после Stage 5 пользователь подтвердил три runtime states. Stage 7A на том же физическом устройстве проверил responsive wide layout, reward markers/progress, drag/snap, стрелки, Tasks route и оба способа возврата без runtime exception/overflow. Regular/compact профили и iOS остаются фокусом отдельного Stage 8 QA.
 
 ## Delivery
 

@@ -278,7 +278,7 @@ Context:
 
 Decision:
 
-Покупка premium переводит entitlement в purchased и открывает premium rewards достигнутых уровней. Level-up добавляет ровно один уровень, сбрасывает внутриуровневый XP, вычисляет XP до следующего как разницу cumulative thresholds и открывает rewards нового уровня согласно premium access. Single/all claim меняют только `available → claimed`. Reward selection и bounded rail page `0..1` хранятся отдельно в Cubit state. Все invalid taps — no-op; повторный выбор scenario сбрасывает demo state.
+Покупка premium переводит entitlement в purchased и открывает premium rewards достигнутых уровней. Level-up добавляет ровно один уровень, сбрасывает внутриуровневый XP, вычисляет XP до следующего как разницу cumulative thresholds и открывает rewards нового уровня согласно premium access. Single/all claim меняют только `available → claimed`. Reward selection хранится отдельно в Cubit state. Reward scroll offset принадлежит presentation и не входит в server/application state. Все invalid taps — no-op; повторный выбор scenario сбрасывает demo state.
 
 Reason:
 
@@ -299,3 +299,35 @@ Route-level классы хранить в `presentation/pages/` и именов
 Reason:
 
 Так presentation tree легче просматривать и изменять по компонентам, при этом структура не вводит barrel exports, новые dependencies или дополнительные runtime abstractions.
+
+## D019 — Preserve exact Figma geometry through responsive landscape profiles
+
+Status: accepted
+
+Context:
+
+После fixed-canvas реализации пользователь уточнил требования: на `2320 × 1080` нужны исходные цвета, отступы и позиции, но на других Android/iOS landscape экранах все функциональные зоны должны оставаться видимыми без root scroll, letterboxing и глобального absolute positioning. Текст должен сохранять Figma metrics независимо от system text scaling.
+
+Decision:
+
+Считать `2320 × 1080` design-coordinate reference, а не единственным layout viewport. Нормализовать композицию по высоте `1080`, вычислять `wide`/`regular`/`compact` metrics из available width и physical view padding, строить основные регионы через constraint-based `Row`/`Column`/`Expanded`, а overlays и layered raster art оставлять в локальных `Stack`. На compact profile локально уменьшать регионы и rail, сохраняя sidebar/header/task/hero/premium/rewards одновременно. Отключить system text scaling на route UI и закрепить Android/iOS в landscape-only orientations.
+
+Reason:
+
+Так wide reference остаётся пиксельно предсказуемым, а разные aspect ratios и cutouts не создают недоступных областей или отдельного root scroll. Ограниченное local positioning соответствует природе Figma artwork, не превращая весь экран в один абсолютный canvas.
+
+## D020 — Keep reward scrolling lazy and presentation-owned
+
+Status: accepted
+
+Context:
+
+Reward rail представляет repeated server-shaped data и должен поддерживать произвольное число элементов, drag, snap и Figma arrows. Предыдущее двухпозиционное Cubit поле описывало viewport, а не бизнес-состояние, и требовало заранее собранного hardcoded rail.
+
+Decision:
+
+Строить горизонтальную наградную дорожку через `CustomScrollView` и lazy `SliverList.builder` с ограниченным cache extent. Хранить offset в локальном `ScrollController`; после drag снапить к ближайшему prefix offset, arrows перемещают на один data item, disabled arrows скрываются, final reward остаётся pinned. Смена scenario/level/selection presentation-реалайнит scroll после появления dimensions; reduced motion использует jump вместо animation.
+
+Reason:
+
+Lazy construction масштабируется с серверным массивом, drag остаётся нативным, а scroll position не загрязняет Cubit/domain. Prefix offsets поддерживают неодинаковую ширину первых locked items и точные Figma anchors.

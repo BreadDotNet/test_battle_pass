@@ -47,15 +47,15 @@ class BattlePassSmallRewardCard extends StatelessWidget {
                 height: 50,
                 child: BattlePassRewardBadgeView(type: visual.badge),
               ),
-              const Positioned(
-                left: 124,
-                top: 164,
-                width: 69,
-                height: 36,
-                child: BattlePassQuantityBadge(),
-              ),
             ],
           ),
+        ),
+        Positioned(
+          left: 124,
+          top: 164,
+          width: 69,
+          height: 36,
+          child: BattlePassQuantityBadge(amount: visual.amount),
         ),
         if (visual.selected)
           Positioned(

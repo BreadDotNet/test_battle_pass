@@ -9,21 +9,21 @@ class BattlePassLockedHeroGlow extends StatelessWidget {
     return Stack(
       children: const [
         Positioned(
-          left: 1110,
+          left: 188,
           top: 260,
           width: 320,
           height: 320,
           child: BattlePassBlurredGlow(color: Color(0x558BFFFF), sigma: 106.85),
         ),
         Positioned(
-          left: 1091,
+          left: 169,
           top: 241,
           width: 358,
           height: 358,
           child: BattlePassBlurredGlow(color: Color(0x2EFFFFFF), sigma: 61.2),
         ),
         Positioned(
-          left: 1091,
+          left: 169,
           top: 241,
           width: 358,
           height: 358,

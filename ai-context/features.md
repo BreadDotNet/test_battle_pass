@@ -2,7 +2,7 @@
 
 ## Battle Pass
 
-Status: required primary experience implemented with runtime scenarios and motion polish
+Status: required primary experience, responsive landscape layout and navigation implemented
 
 Implemented:
 
@@ -17,8 +17,8 @@ Implemented:
 - Cubit создаётся отдельным route-owned provider через `BlocWrapper`;
 - добавлен минимальный набор тестов только для data/domain;
 - из Figma извлечены точные значения трёх обязательных состояний, сохранены reference screenshots и 43 UI assets;
-- initial `premium not purchased` state собран на fixed `2320 × 1080` canvas из reusable Flutter widgets и real design assets;
-- подключены exact Geologica typography, landscape/immersive presentation, clipped reward rail и uniform viewport scaling;
+- initial `premium not purchased` state сохраняет точную геометрию Figma `2320 × 1080`, а wide/regular/compact profiles адаптируют reusable composition к другим landscape viewport;
+- подключены exact Geologica typography без system text scaling, landscape/immersive presentation и clipped lazy reward rail;
 - Figma system-cutout oval исключён из artwork; sidebar/window backdrop продолжается под прозрачными верхней и нижней Android system bars;
 - static screen запущен на Android `2400 × 1080` и визуально сравнен с полноразмерным reference.
 - presentation подключён к Cubit через production-facing `BattlePassSeason`, а visual state выводится из premium/progress/reward data;
@@ -32,17 +32,19 @@ Implemented:
 - premium CTA покупает доступ и открывает premium rewards достигнутых уровней;
 - level-up CTA повышает уровень, обновляет progress/markers и открывает rewards нового уровня;
 - карточки наград выбираются, single claim и claim-all меняют их статус с визуальным feedback;
-- стрелки переключают две позиции reward rail, а повторный выбор demo scenario сбрасывает локальные изменения.
+- horizontal reward rail строится лениво из domain data, поддерживает native drag, nearest-item snap и одношаговые стрелки; повторный выбор demo scenario сбрасывает локальные изменения.
 - route-level UI перенесён в `presentation/pages/`, а каждый именованный Widget-класс находится в отдельном публичном feature-файле;
 - обязательный Tasks route, screen/system back, Close fallback и sidebar fallback destinations присутствуют в текущем коде.
 
-Pending:
+Verified on Android `2400 × 1080`:
 
-- ручная device-проверка плавности Stage 6 и навигации Stage 7 пользователем.
+- initial wide layout, reward markers/progress, drag/snap и arrow extents;
+- Tasks route без overflow, экранный и системный Back;
+- `flutter analyze` и 8 data/domain tests.
 
 ## Tasks
 
-Status: required minimum implemented; manual verification pending
+Status: required minimum implemented and Android-verified
 
 Implemented minimum:
 

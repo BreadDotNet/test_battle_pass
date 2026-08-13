@@ -63,7 +63,7 @@ class _BattlePassLockedHeroState extends State<BattlePassLockedHero>
           ),
         ),
         Positioned(
-          left: 1006,
+          left: 84,
           top: 105,
           width: 521,
           height: 521,
@@ -86,7 +86,7 @@ class _BattlePassLockedHeroState extends State<BattlePassLockedHero>
           ),
         ),
         const Positioned(
-          left: 1105,
+          left: 183,
           top: 595,
           width: 324,
           height: 96,

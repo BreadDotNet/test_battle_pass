@@ -5,6 +5,7 @@ class BattlePassRewardVisual {
   const BattlePassRewardVisual({
     required this.level,
     required this.asset,
+    required this.amount,
     required this.badge,
     required this.gradient,
     this.large = false,
@@ -17,6 +18,7 @@ class BattlePassRewardVisual {
 
   final int level;
   final String asset;
+  final int amount;
   final BattlePassRewardBadge badge;
   final Gradient gradient;
   final bool large;
