@@ -1,5 +1,5 @@
 abstract final class BattlePassAssets {
-  static const _root = 'design/assets';
+  static const _root = 'assets/images';
 
   static const background = '$_root/background_photo_secondary.png';
   static const sidebar = '$_root/sidebar_navigation.png';
@@ -21,6 +21,7 @@ abstract final class BattlePassAssets {
   static const rewardRedMask = '$_root/reward_acc_11200.png';
   static const rewardGrinch = '$_root/reward_acc_11211.png';
   static const rewardGasMask = '$_root/reward_acc_11258.png';
+  static const rewardMonkeyMask = '$_root/reward_acc_11353.png';
   static const rewardFuel = '$_root/reward_fuel.png';
   static const rewardLollipop = '$_root/reward_lollipop.png';
   static const rewardPass = '$_root/reward_pass.png';

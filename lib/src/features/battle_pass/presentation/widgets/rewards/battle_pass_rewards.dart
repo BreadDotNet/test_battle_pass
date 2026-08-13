@@ -723,7 +723,7 @@ class _BattlePassRewardsState extends State<BattlePassRewards> {
       'reward_acc_11200': BattlePassAssets.rewardRedMask,
       'reward_acc_11211': BattlePassAssets.rewardGrinch,
       'reward_acc_11258': BattlePassAssets.rewardGasMask,
-      'reward_acc_11353': 'design/assets/reward_acc_11353.png',
+      'reward_acc_11353': BattlePassAssets.rewardMonkeyMask,
       'reward_acc_14129': BattlePassAssets.rewardBelt,
       'reward_fuel': BattlePassAssets.rewardFuel,
       'reward_lollipop': BattlePassAssets.rewardLollipop,

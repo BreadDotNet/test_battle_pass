@@ -12,6 +12,12 @@
 .swiftpm/
 migrate_working_dir/
 
+# Local assignment and agent workflow materials
+/AGENTS.md
+/ai-context/
+/design/
+/flutter_test_task.pdf
+
 # IntelliJ related
 *.iml
 *.ipr

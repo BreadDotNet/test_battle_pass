@@ -1,69 +1,108 @@
-# Battle Pass — Flutter Test Task
+# Battle Pass
 
-Тестовое задание на реализацию экрана боевого пропуска по Figma-макету. Реализованы все обязательные пользовательские сценарии: три состояния Battle Pass, mock-driven Cubit interactions, анимации, переход на минимальный экран «Задания» и рабочий возврат.
+Тестовое задание на Flutter: экран боевого пропуска по предоставленному [Figma-макету](https://www.figma.com/design/RsKKL7902AZ38WzSgtzkis/?node-id=0-1).
 
-## Run
+На основную реализацию ушло около трёх часов, поэтому я в первую очередь сфокусировался на обязательной части: главном экране, трёх состояниях, базовых взаимодействиях, mock-данных, Cubit и переходе на минимальный экран заданий. Структурой более мение доволен, но как полноценная к примеру фича, очень сыро, скорее как техно демка для внутрений команды, в UI осталось много моментов для доработок, и в целом часть улучшений не успел по времени и русурсам
 
-Требуется Flutter stable. Базовый запуск:
+![Battle Pass на Android](docs/images/battle_pass.png)
+
+## Что требовалось по README в ТЗ
+
+В задании прямо требовалось указать:
+
+- как запустить проект;
+- что реализовано;
+- что сознательно оставлено за рамками;
+- какими решениями закрыты спорные места макета;
+- proto-подобную схему данных прямо в корневом README;
+- если использовался ИИ — как именно.
+
+Ниже всё это есть.
+
+## Как запустить
+
+Нужен Flutter stable.
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-В VS Code в разделе Run and Debug доступны конфигурации `Battle Pass (Debug)`, `Battle Pass (Profile)` и `Battle Pass (Release)`.
+Дополнительно:
 
-## Implemented
+- в `.vscode/launch.json` есть конфиги Debug / Profile / Release;
+- приложение зафиксировано в landscape;
+- для переключения demo-состояний нужно сделать long press в любой точке экрана.
 
-- проанализирован `flutter_test_task.pdf`;
-- разделены обязательный и optional scope;
-- зафиксированы технические ограничения, критерии оценки и требования к сдаче;
-- создана локальная документация для продолжения работы по стадиям;
-- создан Flutter-проект для Android и iOS;
-- стандартный counter app заменён app shell, затем placeholder заменён static Battle Pass screen;
-- добавлен обязательный `flutter_bloc`;
-- описан server-facing контракт Battle Pass;
-- реализованы domain model, concrete mock source и Cubit для трёх согласованных сценариев;
-- domain-сущности разделены по файлам и реализованы как открытые immutable value-типы с чистыми операциями;
-- free/premium линии обобщены в расширяемую сущность reward track;
-- добавлены `go_router`, минимальный typed DI и общий `BlocWrapper`;
-- Cubit создаётся отдельным route-level provider и использует обязательные feature typedefs;
-- добавлены VS Code launch-конфигурации Debug, Profile и Release через `lib/main.dart`;
-- извлечена точная Figma specification трёх обязательных состояний, сохранены reference frames и 43 UI assets;
-- initial `premium not purchased` frame сохраняет точную Figma geometry на `2320 × 1080`, а wide/regular/compact profiles адаптируют composition к другим landscape viewport;
-- все три required states подключены к Cubit через production-facing season data;
-- скрытый long-press demo-selector переключает сценарии, не добавляя постоянный элемент в evaluated canvas;
-- добавлены regional state dissolves, animated reward progress и ненавязчивые glow loops с reduced-motion fallback;
-- primary Battle Pass controls подключены к Cubit: purchase premium, level-up, reward selection, single/all claim и reward rail navigation;
-- task card получает mock/domain-данные, а max-state action получает опыт и переводит задачу в claimed;
-- action «Задания» открывает отдельный route с empty state, экранным и системным возвратом;
-- Close, hero info controls и пункты sidebar получили press feedback и осмысленные secondary fallback destinations;
-- подключены официальный Geologica variable font без system text scaling, landscape-only immersive mode и responsive constraint-based scaling;
-- reward rail строится лениво из domain data через horizontal sliver list, поддерживает drag, nearest-item snap, одношаговые стрелки и pinned final reward;
-- добавлены минимальные тесты только для data и domain слоёв.
+## Что реализовано
 
-## Required Scope
+- главный экран `БП / Главная`;
+- три обязательных состояния:
+  - премиум не куплен;
+  - премиум куплен / награда;
+  - максимальный уровень;
+- переключение между состояниями через скрытый long-press selector;
+- mock data без бэкенда;
+- Cubit на `flutter_bloc`;
+- минимальная навигация на экран `Задания` и возврат назад;
+- базовое “оживление” интерфейса:
+  - transition между состояниями;
+  - анимированная линия прогресса;
+  - glow/press feedback там, где это уместно;
+- purchase / level-up / claim / claim-all логика на моках;
+- reward rail с drag, snap и стрелками;
+- разбиение на feature widgets и файлы;
+- минимальные data/domain тесты.
 
-- главный экран «БП / Главная»;
-- состояния «премиум не куплен», «премиум куплен / награда» и «максимальный уровень» с возможностью переключения;
-- mock-данные без бэкенда;
-- переход на экран «Задания»; минимум — пустой экран с кнопкой «Назад»;
-- точная реализация макета, Cubit на `flutter_bloc` и уместное оживление интерфейса;
-- proto-подобная схема данных боевого пропуска прямо в этом README до начала вёрстки.
+## Что сознательно не доделано
 
-Все перечисленные обязательные пункты реализованы. Финальная QA и delivery-проверка выполняются на следующих этапах workflow.
+- полноценный экран `Задания` — сейчас там только минимальный placeholder, которого достаточно для required scope;
+- UI отполирован не до конца: местами можно аккуратнее подогнать размеры, эффекты и поведение;
+- адаптивность неполная: я проверял руками только Android `2400 × 1080`;
+- iOS не проверял;
+- системный user text scale со стороны устройства сейчас не поддержан — текст намеренно не масштабируется, чтобы не ломать композицию;
+- нет widget / golden / integration тестов;
+- нет loading / error / empty состояний основного Battle Pass;
+- часть иконок и мелких декоративных элементов восстановлена Flutter primitives, поэтому на пиксельном уровне это не всегда 1-в-1 Figma.
 
-## Optional Scope
+## Спорные места макета и мои решения
 
-- полноценный экран «Задания» вместо обязательного минимального экрана-заглушки.
+- В формулировке задания состояние `премиум куплен / награда` трактовал как один обязательный сценарий, а не как два отдельных экрана.
+- Переключение состояний в ТЗ не было задано, поэтому сделал скрытый demo-selector по long press, чтобы не засорять основной evaluated canvas.
+- `StatusBar`/cutout из Figma не стал рисовать как часть интерфейса: воспринимал его как device reference, а не как UI-элемент.
+- Для `Заданий` не стал выдумывать полный экран без явного времени на optional scope — оставил честный minimal route.
+- Логику battle pass действий (покупка премиума, level up, получение наград) смоделировал сам на согласованных моках, потому что точные продуктовые правила в задании не были описаны.
 
-## Architecture
+## Архитектура коротко
 
-`main.dart` фиксирует landscape immersive presentation, создаёт app dependencies через единый composition root и запускает `BattlePassApp` с `MaterialApp.router`. Минимальный typed DI предоставляет `BattlePassDataSource`, а только корневой Battle Pass route создаёт feature Cubit через `BattlePassProvider`; secondary routes не дублируют его ownership. Route-level UI хранится в `presentation/pages/`, а каждый именованный Widget-класс — в отдельном публичном feature-файле; составные Battle Pass области сгруппированы по hero, premium panel, rewards и task card. Concrete mock source возвращает server-shaped `BattlePassSeason`; derived-состояния и чистые преобразования вычисляются domain model, а Cubit хранит выбранный demo-сценарий отдельно от данных сезона. Открытые domain-классы используют `final`-поля, value equality, неизменяемые коллекции и `copyWith`. UI выводит visual state из premium, progress, task и reward data; `BattlePassLayoutMetrics` распределяет основные зоны через constraint-based wide/regular/compact profiles, сохраняя `2320 × 1080` как точный wide reference. Reward selection остаётся в Cubit, а presentation-only scroll offset — в локальном `ScrollController`; demo enum изолирован в невидимом long-press wrapper. Purchase, level-up, task/reward claim выполняются pure season operations; invalid actions игнорируются. Анимации принадлежат presentation layer: стабильные regions cross-fade-ятся внутри прежних bounds, reward progress tween-ится в lazy rail overlay, а continuous glows отключаются через reduced-motion/TickerMode policy.
+- `flutter_bloc` + Cubit для состояния экрана;
+- mock data source вместо бэкенда;
+- лёгкий composition root / DI без внешнего DI framework;
+- `go_router` для роутинга;
+- reward rail скролл и snap живут на presentation layer;
+- данные Battle Pass описаны как server-shaped model, а demo scenario хранится отдельно как локальный инструмент переключения.
 
-## Data Contract
+## Ограничения проверки
 
-Контракт описывает данные, которые экран мог бы получать от сервера. Он намеренно не содержит выбранный demo-сценарий или другие локальные UI-переключатели.
+- руками проверял только Android-устройство `IV2201`, Android 13, `2400 × 1080`;
+- на этом устройстве проверил:
+  - три demo-сценария;
+  - long press selector;
+  - drag / snap / arrows у reward rail;
+  - переход на `Задания` и возврат назад;
+- regular/compact профили и iOS отдельно не прогонял на реальных устройствах.
+
+## Что ещё стоило бы улучшить
+
+- нормальную адаптацию под большее число landscape viewport;
+- поддержку accessibility, включая device text scaling;
+- довести visual polish до более аккуратного состояния;
+- сделать полноценный `Tasks` экран;
+- добавить widget/golden/integration тесты;
+- отдельно проверить iOS;
+- подчистить и унифицировать ещё часть presentation-логики и анимационных состояний.
+
+## Proto-подобная схема данных
 
 ```text
 rpc BattlePass {
@@ -120,7 +159,7 @@ rpc BattlePass {
     Premium premium                   "Данные премиального доступа";
     Progress progress                 "Текущий прогресс игрока";
     repeated Level levels max 50      "Уровни и награды сезона";
-    repeated Task tasks max 20         "Задания сезона и их прогресс";
+    repeated Task tasks max 20        "Задания сезона и их прогресс";
   }
 
   outgoing Show {
@@ -129,34 +168,12 @@ rpc BattlePass {
 }
 ```
 
-Локальный переключатель демонстрационных сценариев не является частью server contract. Каждый сценарий возвращает согласованный `Season`, а UI выводит состояние премиума, прогресс и награды из полученных данных.
+## Использование ИИ
 
-## Design Source
+Да, ИИ использовался.
 
-Актуальный источник — Figma file `RsKKL7902AZ38WzSgtzkis`, extraction snapshot version `2386464008905149882`. Точный wide reference `2320 × 1080`, responsive profile contract, layout, typography, colors, эффекты, различия трёх required states, clipping, references и asset inventory записаны в `design/README.md`. На extraction использовано 4 из ограниченных 6 Figma requests.
+С кастомным скиллом для старта тестовых проектов с минимальной архитектурой. После чего составил основные стадии разработки и после каждой проеврял результат и вносил ручные правки если требуется
+Можно сказать небольшой кастомный SDD(spec-driven-development) подход с superpowers и кстомными скилами
 
-## Decisions / Ambiguities
 
-Требования, открытые вопросы и принятые решения ведутся в:
-
-- `ai-context/assignment.md`;
-- `ai-context/decisions.md`;
-- `design/README.md`.
-
-## Verification
-
-Использована Flutter 3.44.9 stable / Dart 3.12.2. После архитектурной поправки Stage 2 выполнены:
-
-- `dart format lib test`;
-- `flutter analyze`;
-- `flutter test`.
-
-Все проверки прошли: `dart format --set-exit-if-changed lib test`, `flutter analyze` и 8 минимальных data/domain тестов. Static initial UI ранее сравнен с Figma reference на Android `2400 × 1080` с RMSE `0.0517417`; после Stage 5 пользователь подтвердил три runtime states. Stage 7A на том же физическом устройстве проверил responsive wide layout, reward markers/progress, drag/snap, стрелки, Tasks route и оба способа возврата без runtime exception/overflow. Regular/compact профили и iOS остаются фокусом отдельного Stage 8 QA.
-
-## Delivery
-
-Финальная сдача должна быть публичным git-репозиторием или архивом с коротким README, содержащим инструкцию запуска, реализованный и осознанно исключённый scope, а также решения по спорным местам макета.
-
-## AI Usage
-
-ИИ использован для анализа исходного PDF, подготовки project knowledge layer, создания Flutter scaffold, проектирования data contract, mock-сценариев, Cubit state architecture, routing/DI infrastructure, исследования типичных расширений Battle Pass, уточнения domain model, извлечения точной Figma specification/asset inventory в условиях ограниченного request budget, реализации/визуального сравнения static primary UI, подключения трёх runtime states, разработки presentation motion, state-driven mechanics и review навигации/интерактивных affordance. Перед сдачей раздел нужно обновить фактическим описанием использования ИИ на оставшихся стадиях; это же описание требуется указать в ответе при отправке задания.
+Шрифт Geologica распространяется по SIL Open Font License 1.1; текст лицензии лежит рядом с файлом шрифта в `assets/fonts/`.
