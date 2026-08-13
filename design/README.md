@@ -249,13 +249,33 @@ Cropping and fitting rules:
 
 ## Prototype Interactions Captured for Stage 6
 
-These timings are recorded now but must not be implemented during Stage 4 unless the workflow is explicitly changed.
+These timings were recorded during Stage 3 and selectively applied during Stage 6 where the current screen has a matching visual state.
 
 - Task content variants: after `2.3 s`, dissolve `0.5 s`, ease-out.
 - Task pager bars: after `2.0 s`, smart animate `0.8 s`, ease-out.
 - Primary CTA variant loop: after `0.4 s`, smart animate `0.8 s`, ease-out.
 - Claim glow sequence: timeout `0.6 s`, dissolve `0.3 s`; then timeout `0.3 s`, smart animate `0.2 s`.
 - Light/glow loop includes a timeout of `0.8 s`.
+
+Stage 6 application:
+
+- derived state regions use the documented `0.5 s` dissolve with fixed overlapping bounds;
+- purchased/max reward progress uses the documented `0.8 s` smart-animation timing;
+- enabled CTA starts after `0.4 s` and pulses over `0.8 s`;
+- claimable large reward glow uses the `0.6 + 0.3 + 0.3 + 0.2 s` sequence;
+- locked hero glow uses an `0.8 s` phase;
+- task content/pager auto-rotation was not added because alternative content variants are not recorded in this specification;
+- reduced-motion mode freezes every loop at the exact static reference appearance.
+
+Stage 6 interaction amendment (inferred demo behavior, not extracted product rules):
+
+- existing CTA/card/arrow geometry is reused as the hit area with scale/overlay press feedback;
+- locked premium CTA purchases access and reveals premium rewards for reached levels;
+- purchased CTA advances one level and animates progress/markers;
+- claimable large rewards expose `Забрать`; selected cards use the documented light stroke, and claimed cards collapse to their claimed presentation;
+- max-level secondary action claims every remaining available reward;
+- rail arrows switch between two windows by one documented `234 px` reward step;
+- task action/navigation remains Stage 7; Close stays visually static until a valid parent destination exists.
 
 ## Ambiguities, Assumptions and Clarification Queue
 
@@ -282,4 +302,4 @@ User-editable clarification queue:
 
 ## Stage Boundary
 
-Stage 3 contained documentation and exported visual material only. Stage 4 implemented the static `premium not purchased` Flutter composition. Stage 5 subsequently bound all three required runtime scenarios to production-facing season data and added a hidden long-press demo selector. Interactions, animations and Tasks navigation remain in later approved stages.
+Stage 3 contained documentation and exported visual material only. Stage 4 implemented the static `premium not purchased` Flutter composition. Stage 5 bound all three required runtime scenarios to production-facing season data and added a hidden long-press demo selector. Stage 6 added regional state dissolves, animated reward progress and Figma-timed glow loops without changing product state. Tasks navigation remains for Stage 7.

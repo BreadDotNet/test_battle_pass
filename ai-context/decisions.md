@@ -202,9 +202,8 @@ Reason:
 
 ## Pending Decisions
 
-Следующие решения остаются открытыми после Stage 3:
+Следующие решения остаются открытыми после Stage 6:
 
-- конкретные взаимодействия и анимации;
 - path и route composition для экрана «Задания»;
 - реализация optional полноценного экрана «Задания».
 
@@ -255,3 +254,35 @@ Screen выбирает из Cubit только `BattlePassSeason`; локаль
 Reason:
 
 Так production-facing widgets рендерят coherent server-shaped data, Cubit остаётся владельцем deterministic transition, а required UI можно переключать без постоянного debug элемента в screenshot comparison.
+
+## D016 — Keep motion regional and presentation-only
+
+Status: accepted
+
+Context:
+
+Задание требует живой интерфейс, но не задаёт правила claim, carousel, premium purchase или task cycling. Fixed Figma canvas содержит независимые hero, panel, task и rewards regions; замена всего screen одновременно скрыла бы meaningful progress transition и могла бы создать layout jumps.
+
+Decision:
+
+Использовать `500 ms` overlapping dissolve для state-driven hero/panel/task и structural locked/purchased reward layouts. Внутри стабильного purchased reward layout анимировать progress за `800 ms` и заменять изменившиеся reward slots без изменения их bounds. Использовать зафиксированные Figma timings только для ненавязчивых glow loops. Motion принадлежит presentation, отключается через `MediaQuery.disableAnimations`/`TickerMode` и само по себе не определяет business events или dependencies.
+
+Reason:
+
+Regional transitions сохраняют точные координаты и clipping, показывают реальное изменение progress и делают demo-переключение плавным. Конкретные demo operations были добавлены позже отдельным D017 после явной обратной связи пользователя, не смешиваясь с animation lifecycle.
+
+## D017 — Model demo interactions as season operations and explicit UI state
+
+Status: accepted
+
+Context:
+
+После первого Stage 6 пользователь ожидает не только visual motion, но и работающие primary-screen buttons со state transitions. Backend и продуктовые правила не предоставлены, однако domain model уже содержит premium, cumulative level thresholds и reward statuses.
+
+Decision:
+
+Покупка premium переводит entitlement в purchased и открывает premium rewards достигнутых уровней. Level-up добавляет ровно один уровень, сбрасывает внутриуровневый XP, вычисляет XP до следующего как разницу cumulative thresholds и открывает rewards нового уровня согласно premium access. Single/all claim меняют только `available → claimed`. Reward selection и bounded rail page `0..1` хранятся отдельно в Cubit state. Все invalid taps — no-op; повторный выбор scenario сбрасывает demo state.
+
+Reason:
+
+Так кнопки демонстрируют Cubit responsibility и реальные coherent data transitions без набора несвязанных UI booleans. Pure season operations остаются тестируемыми, а selection/viewport не загрязняют server contract.

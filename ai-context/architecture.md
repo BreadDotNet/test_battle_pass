@@ -1,6 +1,6 @@
 # Architecture
 
-Status: data/state, domain, routing and dependency wiring implemented; Figma specification extracted; all three required primary-screen states are bound to Cubit and available at runtime.
+Status: data/state, domain, routing and dependency wiring implemented; Figma specification extracted; all three required primary-screen states are runtime-switchable and use Stage 6 presentation motion.
 
 VS Code запуск настроен через `.vscode/launch.json`: конфигурации `Battle Pass (Debug)`, `Battle Pass (Profile)` и `Battle Pass (Release)` используют единый entrypoint `lib/main.dart` и соответствующие Flutter modes.
 
@@ -27,13 +27,13 @@ VS Code запуск настроен через `.vscode/launch.json`: конф
 
 ## State Management
 
-`BattlePassCubit` владеет выбранным `BattlePassMockScenario` и соответствующим `BattlePassSeason`. Initial scenario — `premiumNotPurchased`; повторный выбор игнорируется, остальные переходы синхронно заменяют season data.
+`BattlePassCubit` владеет выбранным `BattlePassMockScenario`, mutable-through-immutable-operations `BattlePassSeason`, выбранной reward card и двухпозиционным reward rail page. Initial scenario — `premiumNotPurchased`; выбор любого scenario, включая текущий, сбрасывает локальные взаимодействия к исходному mock response.
 
 Каждый Cubit должен находиться в `application/cubit/<name>_cubit/`, а Cubit, state и provider — в отдельных файлах. Возле Cubit обязательны feature-named typedefs для `BlocBuilder`, `BlocListener`, generic `BlocSelector<T>` и static context accessor `i(BuildContext)`.
 
 `BattlePassProvider` получает `BattlePassDataSource` из DI и создаёт screen-scoped Cubit через `BlocWrapper.single`. Cubits не регистрируются как DI singletons. `BlocWrapper.multi` подготовлен для нескольких route-owned providers без ручной вложенности.
 
-`BattlePassState` разделяет локальный demo scenario и production-facing `BattlePassSeason`. Screen подписывается selector-ом только на `season`; локальный scenario enum доступен отдельному demo control, но не участвует в production-facing visual branching.
+`BattlePassState` разделяет локальный demo scenario, production-facing `BattlePassSeason` и UI-only `rewardRailPage`/`selectedRewardId`. Screen выбирает season и два interaction fields одним record selector; scenario enum доступен только demo control и не участвует в production-facing visual branching. Cubit exposes safe no-op intents для purchase, level-up, selection, single/all claim и rail navigation.
 
 ## Data Flow
 
@@ -42,8 +42,9 @@ VS Code запуск настроен через `.vscode/launch.json`: конф
 3. Provider разрешает data source через `context.readDependency<T>()` и создаёт Cubit.
 4. Cubit передаёт выбранный scenario в data source.
 5. Data source создаёт согласованный `BattlePassSeason`; domain model вычисляет derived facts и чистые преобразования.
-6. Cubit публикует `BattlePassState`; screen выбирает `season`, вычисляет visual state из domain facts и рендерит соответствующую композицию.
-7. Долгое нажатие открывает отдельный demo dialog; выбор отправляет `selectScenario` обратно в Cubit и загружает новый coherent mock response.
+6. Cubit публикует `BattlePassState`; screen выбирает `season`, rail page и reward selection, вычисляет visual state из domain facts и рендерит соответствующую композицию.
+7. Button/card taps отправляют intents в Cubit. Cubit вызывает pure `BattlePassSeason` operations, которые покупают premium, повышают уровень или меняют nested reward statuses, и игнорирует недопустимые повторы.
+8. Долгое нажатие открывает demo dialog; выбор отправляет `selectScenario` в Cubit и загружает новый coherent mock response, сбрасывая interaction state.
 
 ## Presentation Composition
 
@@ -51,7 +52,11 @@ VS Code запуск настроен через `.vscode/launch.json`: конф
 
 Концептуальные widgets отвечают за background, header, state-driven hero, premium panel, task card и reward rail. `BattlePassViewState` вычисляется из `BattlePassSeason.premium`, progress и statuses текущих rewards; presentation не знает demo enum. Reward cards создаются из state-specific visual-data lists, а повторяющиеся crown badge, level markers, claim states и rail arrows переиспользуются. Сложные navigation/premium/round-button components используют сохранённые composite PNG; hero, task и rewards собираются из original raster fills и Flutter primitives. Figma status/cutout overlay не рендерится: Android system chrome прозрачен, а внешний Flutter/window backdrop продолжает цвет sidebar под системными областями.
 
-Официальный Google Fonts variable asset `Geologica` зарегистрирован локально вместе с OFL license; weights 400/500/600 и Roman axes используются через shared feature typography constants. Presentation зависит от Cubit только через `BattlePassSeason` selector и не содержит animations до Stage 6. Невидимый wrapper открывает demo-selector долгим нажатием и не изменяет размеры canvas.
+Официальный Google Fonts variable asset `Geologica` зарегистрирован локально вместе с OFL license; weights 400/500/600 и Roman axes используются через shared feature typography constants. Presentation зависит от Cubit только через `BattlePassSeason` selector. Невидимый wrapper открывает demo-selector долгим нажатием и не изменяет размеры canvas.
+
+Motion остаётся presentation-only: hero, premium panel и task card используют общий keyed dissolve внутри неизменных `Positioned` bounds; reward rail отдельно cross-fade-ит structural locked/purchased layouts и сохраняет purchased layout между reward/max states, чтобы `TweenAnimationBuilder` плавно расширял progress. Explicit controllers управляют только glow intensity locked hero, enabled CTA и claimable large rewards. `MediaQuery.disableAnimations` и `TickerMode` останавливают loops и оставляют reference-state; Cubit, domain и mock contract не знают об animation lifecycle.
+
+`BattlePassPressable` даёт существующим Figma hit areas общие semantics, scale/overlay press feedback и disabled behavior. Locked premium CTA вызывает purchase; purchased CTA — level-up; reward cards — selection; доступные large cards/final reward — single claim; max panel — claim-all; arrows сдвигают rail на один `234 px` slot. Reward progress интерполируется от Figma width `821` к `2072` по достигнутому уровню. Task action/navigation остаётся Stage 7; root Close не вызывает exit или фиктивный pop, пока у route нет подтверждённого parent destination.
 
 ## Dependency Injection
 
@@ -144,6 +149,7 @@ lib/
           design/
             battle_pass_assets.dart
             battle_pass_design.dart
+            battle_pass_motion.dart
           model/
             battle_pass_view_state.dart
           widgets/
@@ -154,7 +160,9 @@ lib/
             battle_pass_hero.dart
             battle_pass_locked_hero.dart
             battle_pass_premium_panel.dart
+            battle_pass_pressable.dart
             battle_pass_rewards.dart
+            battle_pass_state_transition.dart
             battle_pass_task_card.dart
 test/
   src/features/battle_pass/

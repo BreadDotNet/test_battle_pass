@@ -4,6 +4,7 @@ export 'battle_pass_progress.dart';
 export 'battle_pass_reward.dart';
 export 'battle_pass_reward_track.dart';
 export 'battle_pass_season.dart';
+export 'battle_pass_task.dart';
 export 'premium_status.dart';
 export 'reward_kind.dart';
 export 'reward_status.dart';

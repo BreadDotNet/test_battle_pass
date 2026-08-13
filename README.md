@@ -1,6 +1,6 @@
 # Battle Pass — Flutter Test Task
 
-Тестовое задание на реализацию экрана боевого пропуска по Figma-макету. Завершены анализ, bootstrap, data/state architecture, расширяемая domain model, routing/DI infrastructure, точная Figma extraction и три runtime-состояния primary Battle Pass UI.
+Тестовое задание на реализацию экрана боевого пропуска по Figma-макету. Реализованы все обязательные пользовательские сценарии: три состояния Battle Pass, mock-driven Cubit interactions, анимации, переход на минимальный экран «Задания» и рабочий возврат.
 
 ## Run
 
@@ -33,6 +33,11 @@ flutter run
 - initial `premium not purchased` frame реализован как reusable Flutter composition на fixed `2320 × 1080` canvas;
 - все три required states подключены к Cubit через production-facing season data;
 - скрытый long-press demo-selector переключает сценарии, не добавляя постоянный элемент в evaluated canvas;
+- добавлены regional state dissolves, animated reward progress и ненавязчивые glow loops с reduced-motion fallback;
+- primary Battle Pass controls подключены к Cubit: purchase premium, level-up, reward selection, single/all claim и reward rail navigation;
+- task card получает mock/domain-данные, а max-state action получает опыт и переводит задачу в claimed;
+- action «Задания» открывает отдельный route с empty state, экранным и системным возвратом;
+- Close, hero info controls и пункты sidebar получили press feedback и осмысленные secondary fallback destinations;
 - подключены официальный Geologica variable font, landscape immersive mode и uniform viewport scaling;
 - добавлены минимальные тесты только для data и domain слоёв.
 
@@ -45,13 +50,15 @@ flutter run
 - точная реализация макета, Cubit на `flutter_bloc` и уместное оживление интерфейса;
 - proto-подобная схема данных боевого пропуска прямо в этом README до начала вёрстки.
 
+Все перечисленные обязательные пункты реализованы. Финальная QA и delivery-проверка выполняются на следующих этапах workflow.
+
 ## Optional Scope
 
 - полноценный экран «Задания» вместо обязательного минимального экрана-заглушки.
 
 ## Architecture
 
-`main.dart` фиксирует landscape immersive presentation, создаёт app dependencies через единый composition root и запускает `BattlePassApp` с `MaterialApp.router`. Минимальный typed DI предоставляет `BattlePassDataSource`, а route-level `BattlePassProvider` создаёт feature Cubit через `BlocWrapper`. Concrete mock source возвращает server-shaped `BattlePassSeason`; derived-состояния и чистые преобразования вычисляются domain model, а Cubit хранит выбранный demo-сценарий отдельно от данных сезона. Открытые domain-классы используют `final`-поля, value equality, неизменяемые коллекции и `copyWith`. Fixed-canvas UI выбирает из Cubit только `BattlePassSeason` и выводит visual state из premium, progress и reward statuses; demo enum изолирован в невидимом long-press wrapper.
+`main.dart` фиксирует landscape immersive presentation, создаёт app dependencies через единый composition root и запускает `BattlePassApp` с `MaterialApp.router`. Минимальный typed DI предоставляет `BattlePassDataSource`, а только корневой Battle Pass route создаёт feature Cubit через `BattlePassProvider`; secondary routes не дублируют его ownership. Concrete mock source возвращает server-shaped `BattlePassSeason`; derived-состояния и чистые преобразования вычисляются domain model, а Cubit хранит выбранный demo-сценарий отдельно от данных сезона. Открытые domain-классы используют `final`-поля, value equality, неизменяемые коллекции и `copyWith`. Fixed-canvas UI выводит visual state из premium, progress, task и reward data; UI-only selection/rail page остаются в Cubit state, а demo enum изолирован в невидимом long-press wrapper. Purchase, level-up, task/reward claim выполняются pure season operations; invalid actions игнорируются. Анимации принадлежат presentation layer: fixed regions cross-fade-ятся внутри прежних bounds, reward progress tween-ится внутри стабильного rail subtree, а continuous glows отключаются через reduced-motion/TickerMode policy.
 
 ## Data Contract
 
@@ -88,6 +95,15 @@ rpc BattlePass {
     int32 maxLevel              "Максимальный уровень сезона";
   }
 
+  message Task {
+    string id = 64              "Стабильный идентификатор задания";
+    string description = 256    "Условие задания";
+    int32 rewardExperience      "Опыт за выполнение";
+    int32 progress              "Текущий прогресс выполнения";
+    int32 target                "Целевое значение прогресса";
+    bool experienceClaimed      "Получен ли опыт за завершённое задание";
+  }
+
   message Premium {
     string status = 16              "Состояние доступа: notPurchased или purchased";
     string priceLabel = 32          "Отформатированная цена предложения";
@@ -103,6 +119,7 @@ rpc BattlePass {
     Premium premium                   "Данные премиального доступа";
     Progress progress                 "Текущий прогресс игрока";
     repeated Level levels max 50      "Уровни и награды сезона";
+    repeated Task tasks max 20         "Задания сезона и их прогресс";
   }
 
   outgoing Show {
@@ -133,7 +150,7 @@ rpc BattlePass {
 - `flutter analyze`;
 - `flutter test`.
 
-Все проверки прошли; `flutter test` выполняет 4 минимальных теста только для data/domain. Static initial UI был собран в debug APK и проверен на Android `2400 × 1080`; normalized full-frame comparison с Figma `premium not purchased` reference дал RMSE `0.0517417`. После Stage 5 пользователь вручную переключил и подтвердил все три runtime states; по его просьбе приложение повторно из основной сессии не запускалось. iOS пока не проверялся.
+Все проверки прошли; после Stage 7 format-check охватывает 50 файлов, а `flutter test` выполняет 8 минимальных тестов только для data/domain. Static initial UI был собран в debug APK и проверен на Android `2400 × 1080`; normalized full-frame comparison с Figma `premium not purchased` reference дал RMSE `0.0517417`. После Stage 5 пользователь вручную переключил и подтвердил все три runtime states. Runtime/device-проверка Stage 6 mechanics и новой Stage 7 navigation оставлена для отдельного QA-этапа; iOS пока не проверялся.
 
 ## Delivery
 
@@ -141,4 +158,4 @@ rpc BattlePass {
 
 ## AI Usage
 
-ИИ использован для анализа исходного PDF, подготовки project knowledge layer, создания Flutter scaffold, проектирования data contract, mock-сценариев, Cubit state architecture, routing/DI infrastructure, исследования типичных расширений Battle Pass, уточнения domain model, извлечения точной Figma specification/asset inventory в условиях ограниченного request budget, реализации/визуального сравнения static primary UI и подключения трёх runtime states через production-facing season data. Перед сдачей раздел нужно обновить фактическим описанием использования ИИ на оставшихся стадиях; это же описание требуется указать в ответе при отправке задания.
+ИИ использован для анализа исходного PDF, подготовки project knowledge layer, создания Flutter scaffold, проектирования data contract, mock-сценариев, Cubit state architecture, routing/DI infrastructure, исследования типичных расширений Battle Pass, уточнения domain model, извлечения точной Figma specification/asset inventory в условиях ограниченного request budget, реализации/визуального сравнения static primary UI, подключения трёх runtime states, разработки presentation motion, state-driven mechanics и review навигации/интерактивных affordance. Перед сдачей раздел нужно обновить фактическим описанием использования ИИ на оставшихся стадиях; это же описание требуется указать в ответе при отправке задания.

@@ -1,6 +1,6 @@
 # Workflow
 
-Current stage: 6
+Current stage: 7
 Status: waiting-for-user
 
 ## Stages
@@ -11,29 +11,29 @@ Status: waiting-for-user
 - [x] 3. Figma design extraction
 - [x] 4. Static primary UI
 - [x] 5. State and scenarios
-- [ ] 6. Interactions and animations
+- [x] 6. Interactions and animations
 - [ ] 7. Secondary / optional scope
 - [ ] 8. QA and tests
 - [ ] 9. Delivery documentation
 
 ## Current Stage
 
-Goal: добавить уместные interactions и animations к уже работающим state transitions без изменения required layout.
+Goal: реализовать обязательную навигацию с Battle Pass на минимальный экран «Задания» и рабочий возврат, не ухудшая primary experience.
 
 Acceptance:
 
-- animations purposeful и связаны с существующими состояниями/переходами;
-- state switch, reward availability и task presentation не вызывают layout jumps;
-- не добавляются animation packages, когда достаточно Flutter primitives;
-- не изобретаются product operations вне задания;
-- Tasks navigation и secondary scope не начинаются до Stage 7.
+- action «Задания» на главном экране открывает отдельный route;
+- минимальный Tasks screen содержит понятный placeholder и кнопку «Назад»;
+- системный и экранный back возвращают на Battle Pass;
+- route/provider ownership остаётся явным и не дублирует Battle Pass Cubit;
+- optional full Tasks UI реализуется только при отдельном решении внутри Stage 7.
 
 Notes:
 
-- Stage 6 не начинать без явного одобрения пользователя после ручной проверки state/scenario binding.
-- Текущий long-press demo control должен оставаться визуально невидимым в evaluated canvas.
+- Stage 7 не начинать без явного одобрения пользователя после ручной проверки анимаций.
+- Сначала реализовать обязательный navigation fallback; полноценный Figma Tasks screen не должен снижать качество primary screen.
+- Текущий long-press demo control и Stage 6 motion должны сохраниться без изменений.
 - По текущей project policy application/Cubit/widget tests не добавляются; automated tests остаются только в data/domain.
-- Prototype timings извлечены в `design/README.md`; применять только те из них, которые улучшают required experience без дёрганья.
 
 ## Completed Stages
 
@@ -127,3 +127,24 @@ Notes:
 - Пользователь вручную переключил и визуально подтвердил все три runtime states как корректные; по его просьбе приложение повторно не запускалось из основной сессии.
 - Успешно выполнены `dart format --set-exit-if-changed lib test`, `flutter analyze` и 4 data/domain tests через `flutter test`.
 - Animations, task auto-cycling, reward glow transitions и Tasks navigation не реализовывались. Workflow остановлен перед Stage 6.
+
+### Stage 6 — Interactions and animations (2026-08-12)
+
+- Hero, premium panel и task card получили перекрывающийся `500 ms` dissolve при смене derived view state; fixed canvas и координаты не меняются.
+- Reward rail отделяет structural locked/purchased dissolve от внутреннего purchased/maximum transition: progress расширяется за `800 ms`, а изменившиеся карточки и final reward заменяются без изменения slot geometry.
+- Locked hero glow, enabled premium CTA и claimable reward cards используют небольшие presentation-only loops на сохранённых Figma timings.
+- `MediaQuery.disableAnimations` и `TickerMode` останавливают continuous motion и возвращают точное статическое reference-состояние.
+- Claim/carousel/close operations, task auto-rotation, Tasks route и новые dependencies не добавлялись.
+- `dart format --set-exit-if-changed lib test`, `flutter analyze` и 4 data/domain tests через `flutter test` прошли успешно; runtime-проверка анимаций оставлена пользователю по его выбору.
+- Workflow остановлен перед Stage 7.
+
+#### Amendment — Primary button mechanics and interaction state (2026-08-12)
+
+- После обратной связи пользователя Stage 6 расширен от visual polish до реальных primary-screen mechanics.
+- Cubit получил intents покупки premium, повышения уровня, выбора/получения одной награды, получения всех доступных наград и переключения двух позиций reward rail.
+- Pure `BattlePassSeason` operations immutable-образом меняют premium, progress и nested reward statuses; invalid/repeated UI actions безопасно игнорируются.
+- Покупка открывает premium rewards уже достигнутых уровней; level-up открывает доступные rewards ровно нового уровня и вычисляет XP до следующего как разницу cumulative thresholds.
+- Нажимаемые области соответствуют существующим Figma buttons/cards и используют press feedback; сценарий можно повторно выбрать в hidden dialog, чтобы сбросить все локальные изменения.
+- Task action/navigation и root Close не получили выдуманных операций: Tasks остаётся Stage 7, а у корневого экрана нет подтверждённого parent destination.
+- `dart format --set-exit-if-changed lib test`, `flutter analyze` и 7 data/domain tests через `flutter test` прошли успешно; runtime-проверка оставлена пользователю.
+- Workflow остаётся остановленным перед Stage 7.

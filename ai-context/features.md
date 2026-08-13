@@ -2,7 +2,7 @@
 
 ## Battle Pass
 
-Status: all required primary states implemented and runtime-switchable; animation polish pending
+Status: required primary experience implemented with runtime scenarios and motion polish
 
 Implemented:
 
@@ -24,11 +24,20 @@ Implemented:
 - presentation подключён к Cubit через production-facing `BattlePassSeason`, а visual state выводится из premium/progress/reward data;
 - реализованы состояния premium not purchased, premium purchased/reward available и maximum level;
 - добавлен скрытый long-press demo-selector, не искажающий evaluated canvas;
-- пользователь вручную переключил и подтвердил все три runtime states.
+- пользователь вручную переключил и подтвердил все три runtime states;
+- state-driven hero, premium panel и task card используют overlapping dissolve без изменения fixed bounds;
+- reward rail плавно меняет structural state, progress width, reward cards и maximum-level markers;
+- locked hero, enabled premium CTA и claimable rewards используют небольшие Figma-timed glow loops;
+- reduced-motion policy отключает loops и сохраняет точное статическое reference-состояние;
+- premium CTA покупает доступ и открывает premium rewards достигнутых уровней;
+- level-up CTA повышает уровень, обновляет progress/markers и открывает rewards нового уровня;
+- карточки наград выбираются, single claim и claim-all меняют их статус с визуальным feedback;
+- стрелки переключают две позиции reward rail, а повторный выбор demo scenario сбрасывает локальные изменения.
 
 Pending:
 
-- уместные взаимодействия и анимации.
+- ручная device-проверка плавности Stage 6 пользователем.
+- Tasks action/navigation и осмысленное поведение root Close.
 
 ## Tasks
 

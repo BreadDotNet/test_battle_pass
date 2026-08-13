@@ -2,37 +2,68 @@ import 'dart:ui';
 
 import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_pass_assets.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_pass_design.dart';
+import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_pass_motion.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_crown.dart';
+import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_information_button.dart';
 import 'package:flutter/material.dart';
 
-class BattlePassLockedHero extends StatelessWidget {
+class BattlePassLockedHero extends StatefulWidget {
   const BattlePassLockedHero({super.key});
+
+  @override
+  State<BattlePassLockedHero> createState() => _BattlePassLockedHeroState();
+}
+
+class _BattlePassLockedHeroState extends State<BattlePassLockedHero>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _glowController;
+  bool _motionEnabled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _glowController = AnimationController(
+      vsync: this,
+      duration: BattlePassMotion.smartAnimate,
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final motionEnabled = BattlePassMotion.isEnabled(context);
+    if (_motionEnabled == motionEnabled) return;
+
+    _motionEnabled = motionEnabled;
+    if (motionEnabled) {
+      _glowController.repeat(reverse: true);
+    } else {
+      _glowController
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _glowController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        const Positioned(
-          left: 1110,
-          top: 260,
-          width: 320,
-          height: 320,
-          child: _BlurredGlow(color: Color(0x558BFFFF), sigma: 106.85),
-        ),
-        const Positioned(
-          left: 1091,
-          top: 241,
-          width: 358,
-          height: 358,
-          child: _BlurredGlow(color: Color(0x2EFFFFFF), sigma: 61.2),
-        ),
-        const Positioned(
-          left: 1091,
-          top: 241,
-          width: 358,
-          height: 358,
-          child: _BlurredGlow(color: Color(0x1FFFFFFF), sigma: 83.6),
+        Positioned.fill(
+          child: AnimatedBuilder(
+            animation: _glowController,
+            child: const _LockedHeroGlow(),
+            builder: (context, child) {
+              final pulse = Curves.easeInOut.transform(_glowController.value);
+              return Opacity(opacity: 1 - (pulse * 0.22), child: child);
+            },
+          ),
         ),
         Positioned(
           left: 1006,
@@ -63,6 +94,39 @@ class BattlePassLockedHero extends StatelessWidget {
           width: 324,
           height: 96,
           child: _LockedHeroCaption(),
+        ),
+      ],
+    );
+  }
+}
+
+class _LockedHeroGlow extends StatelessWidget {
+  const _LockedHeroGlow();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: const [
+        Positioned(
+          left: 1110,
+          top: 260,
+          width: 320,
+          height: 320,
+          child: _BlurredGlow(color: Color(0x558BFFFF), sigma: 106.85),
+        ),
+        Positioned(
+          left: 1091,
+          top: 241,
+          width: 358,
+          height: 358,
+          child: _BlurredGlow(color: Color(0x2EFFFFFF), sigma: 61.2),
+        ),
+        Positioned(
+          left: 1091,
+          top: 241,
+          width: 358,
+          height: 358,
+          child: _BlurredGlow(color: Color(0x1FFFFFFF), sigma: 83.6),
         ),
       ],
     );
@@ -127,18 +191,10 @@ class _LockedHeroCaption extends StatelessWidget {
             children: [
               Text('Мега пак', style: BattlePassDesign.semibold36()),
               const Spacer(),
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: BattlePassDesign.primaryText.withValues(alpha: 0.6),
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  'i',
-                  style: BattlePassDesign.medium26(const Color(0xFF7E513C)),
-                ),
+              const BattlePassInformationButton(
+                title: 'Мега пак',
+                description:
+                    'Финальный набор Battle Pass. Купите премиум и повышайте уровень, чтобы открыть его.',
               ),
             ],
           ),

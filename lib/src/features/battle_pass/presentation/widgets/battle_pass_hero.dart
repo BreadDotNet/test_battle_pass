@@ -3,6 +3,7 @@ import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_
 import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_pass_design.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/model/battle_pass_view_state.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_crown.dart';
+import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_information_button.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_locked_hero.dart';
 import 'package:flutter/material.dart';
 
@@ -79,7 +80,11 @@ class _MaximumLevelHero extends StatelessWidget {
             children: [
               Text('Мега пак', style: BattlePassDesign.semibold36()),
               const Spacer(),
-              const _InformationBadge(),
+              const BattlePassInformationButton(
+                title: 'Мега пак',
+                description:
+                    'Финальный набор наград сезона, доступный на максимальном уровне Battle Pass.',
+              ),
             ],
           ),
         ),
@@ -134,32 +139,15 @@ class _PremiumRewardCaption extends StatelessWidget {
                 style: BattlePassDesign.semibold36(),
               ),
               const SizedBox(width: 16),
-              const _InformationBadge(),
+              const BattlePassInformationButton(
+                title: 'Награда за прокачку',
+                description:
+                    'При достижении нужного уровня можно выбрать одну из двух премиальных наград.',
+              ),
             ],
           ),
         ),
       ],
-    );
-  }
-}
-
-class _InformationBadge extends StatelessWidget {
-  const _InformationBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: BattlePassDesign.primaryText.withValues(alpha: 0.6),
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        'i',
-        style: BattlePassDesign.medium26(const Color(0xFF7E513C)),
-      ),
     );
   }
 }

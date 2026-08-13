@@ -16,6 +16,8 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
         currentExperience: 45,
         experienceToNextLevel: 100,
         availableRewardLevels: const {3},
+        taskRewardExperience: 25,
+        taskProgress: 6,
       ),
       BattlePassMockScenario.premiumPurchasedRewardAvailable => _buildSeason(
         premiumStatus: PremiumStatus.purchased,
@@ -23,6 +25,8 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
         currentExperience: 70,
         experienceToNextLevel: 120,
         availableRewardLevels: const {4},
+        taskRewardExperience: 100,
+        taskProgress: 8,
       ),
       BattlePassMockScenario.maximumLevel => _buildSeason(
         premiumStatus: PremiumStatus.purchased,
@@ -30,6 +34,8 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
         currentExperience: 0,
         experienceToNextLevel: 0,
         availableRewardLevels: const {4, 5},
+        taskRewardExperience: 250,
+        taskProgress: 10,
       ),
     };
   }
@@ -39,6 +45,8 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
     required int currentLevel,
     required int currentExperience,
     required int experienceToNextLevel,
+    required int taskRewardExperience,
+    required int taskProgress,
     Set<int> availableRewardLevels = const {},
   }) {
     return BattlePassSeason(
@@ -111,6 +119,17 @@ final class BattlePassMockDataSource implements BattlePassDataSource {
           ],
         );
       }),
+      tasks: [
+        BattlePassTask(
+          id: 'use-energy-drink',
+          description: currentLevel == _maxLevel
+              ? 'Используйте определенный предмет (Энергетик) 10 раз в классическом режиме.'
+              : 'Используйте определенный предмет (Энергетик) 10 раз.',
+          rewardExperience: taskRewardExperience,
+          progress: taskProgress,
+          target: 10,
+        ),
+      ],
     );
   }
 

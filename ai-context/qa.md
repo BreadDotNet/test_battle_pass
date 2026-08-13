@@ -105,16 +105,41 @@ Environment: Flutter 3.44.9 stable, Dart 3.12.2.
 - Пользователь вручную открыл long-press demo-selector, переключил все три required runtime states и подтвердил результат сообщением «Да все четко».
 - По просьбе пользователя приложение не запускалось повторно из основной сессии; отдельные screenshot/RMSE comparisons для purchased/reward и maximum-level frames не выполнялись.
 
+## Stage 6 Verification
+
+Environment: Flutter 3.44.9 stable, Dart 3.12.2.
+
+- `dart format --set-exit-if-changed lib test` — passed, 42 files checked, 0 changed.
+- `flutter analyze` — passed, no issues found.
+- `flutter test` — passed, existing 4 data/domain tests; no application/widget tests added.
+- Static review подтвердил, что scenario dissolves остаются внутри прежних fixed bounds, а reward rail сохраняет один purchased subtree для animated progress `821 → 2072`.
+- Continuous controllers проверены на lifecycle policy: учитываются `MediaQuery.disableAnimations`, `TickerMode`, delayed CTA timer отменяется в `dispose`.
+- Product operations, Tasks navigation, task auto-rotation и новые packages не добавлялись.
+- По выбранному пользователем варианту приложение из основной сессии не запускалось; плавность всех трёх transitions проверяет пользователь вручную.
+
+Stage 6 interaction amendment:
+
+- `dart format --set-exit-if-changed lib test` — passed, 43 files checked, 0 changed.
+- `flutter analyze` — passed, no issues found.
+- `flutter test` — passed, 7 data/domain tests; no application/widget tests added.
+- Domain tests дополнительно проверяют purchase premium, one-level progress transition и claim-all.
+- Static integration review подтвердил Cubit intents для purchase, level-up, selection, single/all claim и bounded rail navigation; invalid taps guarded as no-op.
+- Data contract reconciliation: `experienceToNextLevel` после level-up вычисляется как разница соседних cumulative `Level.requiredExperience` thresholds.
+- По прежнему выбору пользователя приложение не запускалось; все hit areas и последовательности взаимодействий требуют ручной device-проверки.
+
 ## Not Run
 
 - iOS build/device run — не выполнялся.
 - Автоматическое screenshot/RMSE comparison purchased/reward и maximum-level states — не выполнялось; состояния подтверждены пользователем вручную.
+- Runtime/device-проверка Stage 6 animations — не выполнялась; оставлена пользователю.
+- Runtime/device-проверка Stage 6 button mechanics — не выполнялась; оставлена пользователю.
 
 ## Future QA Focus
 
 - точность размеров, отступов, типографики, цветов, радиусов и теней;
 - соответствие целевой ориентации и пропорциям;
-- плавность анимаций без дёрганья;
+- ручное подтверждение плавности Stage 6 animations без дёрганья;
+- ручная проверка purchase → level-up → select/claim → claim-all и обеих стрелок rail;
 - рабочая навигация на «Задания» и назад;
 - обработка релевантных неочевидных ситуаций;
 - отсутствие копипасты и понятное именование.
@@ -123,5 +148,7 @@ Environment: Flutter 3.44.9 stable, Dart 3.12.2.
 
 - Маленькие vector-only icons (crown, task, timer, gift, progress marker) восстановлены Flutter primitives и могут не совпадать с исходными Figma vectors на уровне отдельных пикселей.
 - Flutter blur/shadow rasterization имеет небольшие отличия от Figma effects; сохранены размеры и визуальная интенсивность после device comparison.
-- Корневой route работает через `go_router`; Tasks route и feature animations/interactions пока отсутствуют.
+- Корневой route работает через `go_router`; Tasks route пока отсутствует.
+- Task content/pager auto-rotation намеренно не добавлена: alternative content variants не зафиксированы, а выдумывание новых данных вышло бы за Stage 6.
+- Task action/navigation остаётся Stage 7; root Close неактивен, потому что корневому route не задан parent destination и принудительное закрытие приложения было бы неподтверждённым поведением.
 - Widget/Cubit tests отсутствуют намеренно в соответствии с текущей testing policy.

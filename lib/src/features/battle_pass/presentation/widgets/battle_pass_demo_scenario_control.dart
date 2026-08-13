@@ -31,7 +31,9 @@ class BattlePassDemoScenarioControl extends StatelessWidget {
 
               return ListTile(
                 title: Text(_labelFor(scenario)),
-                subtitle: isSelected ? const Text('Выбран сейчас') : null,
+                subtitle: isSelected
+                    ? const Text('Исходный сценарий · нажмите, чтобы сбросить')
+                    : null,
                 trailing: isSelected ? const Icon(Icons.check_rounded) : null,
                 onTap: () {
                   BattlePassCubit.i(context).selectScenario(scenario);
