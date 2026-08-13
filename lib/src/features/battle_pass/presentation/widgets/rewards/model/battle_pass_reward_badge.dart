@@ -1,0 +1,1 @@
+enum BattlePassRewardBadge { premium, gift }

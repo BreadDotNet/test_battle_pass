@@ -1,6 +1,6 @@
 # Architecture
 
-Status: data/state, domain, routing and dependency wiring implemented; Figma specification extracted; all three required primary-screen states are runtime-switchable and use Stage 6 presentation motion.
+Status: data/state, domain, routing and dependency wiring implemented; Figma specification extracted; all three required primary-screen states are runtime-switchable and use Stage 6 presentation motion; required Stage 7 fallback routes exist and await manual verification.
 
 VS Code запуск настроен через `.vscode/launch.json`: конфигурации `Battle Pass (Debug)`, `Battle Pass (Profile)` и `Battle Pass (Release)` используют единый entrypoint `lib/main.dart` и соответствующие Flutter modes.
 
@@ -10,9 +10,7 @@ VS Code запуск настроен через `.vscode/launch.json`: конф
 
 ## Navigation
 
-Используется прямой `go_router` config без собственной route hierarchy и code generation. Сейчас зарегистрирован только корневой `/` route. Его builder оборачивает `BattlePassScreen` в route-owned `BattlePassProvider`.
-
-Обязательный переход на экран «Задания» ещё не реализован. Tasks route и back navigation должны быть добавлены вместе с соответствующей workflow-стадией, а не как пустая преждевременная декларация.
+Используется прямой `go_router` config без собственной route hierarchy и code generation. Корневой `/` route оборачивает `BattlePassPage` в route-owned `BattlePassProvider`; `/tasks`, `/battle-pass-closed` и `/host-feature/:featureId` открывают самостоятельные fallback pages без дублирования Battle Pass Cubit. Tasks и host pages используют `pop`, когда открыты из Battle Pass, и возвращаются на `/` через `go`, если были открыты напрямую.
 
 ## Feature Boundaries
 
@@ -23,7 +21,8 @@ VS Code запуск настроен через `.vscode/launch.json`: конф
 - `src/features/battle_pass/data/` — data source contract, mock implementation и demo scenarios;
 - `src/features/battle_pass/domain/` — server-shaped domain graph и чистые операции;
 - `src/features/battle_pass/application/` — Cubit, state и route-level provider;
-- `src/features/battle_pass/presentation/` — fixed-canvas screen, design constants и концептуальные static UI widgets.
+- `src/features/battle_pass/presentation/` — route-level pages, fixed-canvas composition, design constants и сгруппированные UI widgets;
+- `src/features/tasks/presentation/` — минимальная route-level Tasks page, покрывающая required navigation fallback.
 
 ## State Management
 
@@ -48,7 +47,9 @@ VS Code запуск настроен через `.vscode/launch.json`: конф
 
 ## Presentation Composition
 
-`BattlePassScreen` центрирует fixed `2320 × 1080` canvas через `FittedBox(BoxFit.contain)`. Letterboxing сохраняет aspect ratio; independent responsive reflow отсутствует. Canvas использует `Stack`, потому что исходный Figma-frame построен на свободных layered coordinates и clipping.
+`BattlePassPage` центрирует fixed `2320 × 1080` `BattlePassCanvas` через `FittedBox(BoxFit.contain)`. Letterboxing сохраняет aspect ratio; independent responsive reflow отсутствует. Canvas использует `Stack`, потому что исходный Figma-frame построен на свободных layered coordinates и clipping.
+
+Route-level UI каждой feature находится в `presentation/pages/`. Каждый именованный Widget-класс хранится в отдельном файле и имеет публичное feature-prefixed имя; приватными рядом с владельцем остаются только `State`, `CustomPainter`, callbacks/getters и file-local constants. Общие небольшие Battle Pass components лежат непосредственно в `widgets/`, а составные области сгруппированы в `widgets/hero/`, `widgets/premium_panel/`, `widgets/rewards/` и `widgets/task_card/`.
 
 Концептуальные widgets отвечают за background, header, state-driven hero, premium panel, task card и reward rail. `BattlePassViewState` вычисляется из `BattlePassSeason.premium`, progress и statuses текущих rewards; presentation не знает demo enum. Reward cards создаются из state-specific visual-data lists, а повторяющиеся crown badge, level markers, claim states и rail arrows переиспользуются. Сложные navigation/premium/round-button components используют сохранённые composite PNG; hero, task и rewards собираются из original raster fills и Flutter primitives. Figma status/cutout overlay не рендерится: Android system chrome прозрачен, а внешний Flutter/window backdrop продолжает цвет sidebar под системными областями.
 
@@ -56,7 +57,7 @@ VS Code запуск настроен через `.vscode/launch.json`: конф
 
 Motion остаётся presentation-only: hero, premium panel и task card используют общий keyed dissolve внутри неизменных `Positioned` bounds; reward rail отдельно cross-fade-ит structural locked/purchased layouts и сохраняет purchased layout между reward/max states, чтобы `TweenAnimationBuilder` плавно расширял progress. Explicit controllers управляют только glow intensity locked hero, enabled CTA и claimable large rewards. `MediaQuery.disableAnimations` и `TickerMode` останавливают loops и оставляют reference-state; Cubit, domain и mock contract не знают об animation lifecycle.
 
-`BattlePassPressable` даёт существующим Figma hit areas общие semantics, scale/overlay press feedback и disabled behavior. Locked premium CTA вызывает purchase; purchased CTA — level-up; reward cards — selection; доступные large cards/final reward — single claim; max panel — claim-all; arrows сдвигают rail на один `234 px` slot. Reward progress интерполируется от Figma width `821` к `2072` по достигнутому уровню. Task action/navigation остаётся Stage 7; root Close не вызывает exit или фиктивный pop, пока у route нет подтверждённого parent destination.
+`BattlePassPressable` даёт существующим Figma hit areas общие semantics, scale/overlay press feedback и disabled behavior. Locked premium CTA вызывает purchase; purchased CTA — level-up; reward cards — selection; доступные large cards/final reward — single claim; max panel — claim-all; arrows сдвигают rail на один `234 px` slot. Reward progress интерполируется от Figma width `821` к `2072` по достигнутому уровню. Task action открывает `/tasks`, Close — `/battle-pass-closed`, а sidebar/info controls ведут на минимальные host fallback destinations.
 
 ## Dependency Injection
 
@@ -102,74 +103,46 @@ Loading/error state отсутствует, потому что mock source ло
 ## Folder Structure
 
 ```text
-.vscode/
-  launch.json
 lib/
   main.dart
   src/
     app/
-      app.dart
-      composition_root.dart
     core/
       bloc/
-        bloc_wrapper.dart
       di/
-        dependency.dart
-        di_container.dart
-        di_provider.dart
       navigation/
-        create_router.dart
     features/
       battle_pass/
-        application/
-          cubit/
-            battle_pass_cubit/
-              battle_pass_cubit.dart
-              battle_pass_provider.dart
-              battle_pass_state.dart
+        application/cubit/battle_pass_cubit/
         data/
-          battle_pass_data_source.dart
-          battle_pass_mock_data_source.dart
-          battle_pass_mock_scenario.dart
         domain/
-          battle_pass.dart
-          battle_pass_level.dart
-          battle_pass_premium.dart
-          battle_pass_progress.dart
-          battle_pass_reward.dart
-          battle_pass_reward_track.dart
-          battle_pass_season.dart
-          premium_status.dart
-          reward_kind.dart
-          reward_status.dart
-          internal/
-            list_equality.dart
         presentation/
-          battle_pass_screen.dart
           design/
-            battle_pass_assets.dart
-            battle_pass_design.dart
-            battle_pass_motion.dart
           model/
-            battle_pass_view_state.dart
+          pages/
+            battle_pass_page.dart
+            battle_pass_closed_page.dart
+            host_feature_placeholder_page.dart
           widgets/
             battle_pass_background.dart
+            battle_pass_canvas.dart
             battle_pass_crown.dart
             battle_pass_demo_scenario_control.dart
             battle_pass_header.dart
-            battle_pass_hero.dart
-            battle_pass_locked_hero.dart
-            battle_pass_premium_panel.dart
             battle_pass_pressable.dart
-            battle_pass_rewards.dart
+            battle_pass_sidebar.dart
             battle_pass_state_transition.dart
-            battle_pass_task_card.dart
+            hero/
+            premium_panel/
+            rewards/
+              model/
+            task_card/
+      tasks/
+        presentation/pages/tasks_page.dart
 test/
   src/features/battle_pass/
     data/
-      battle_pass_mock_data_source_test.dart
     domain/
-      battle_pass_entities_test.dart
 ```
 
 ## Platform and Package Configuration

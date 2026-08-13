@@ -127,12 +127,26 @@ Stage 6 interaction amendment:
 - Data contract reconciliation: `experienceToNextLevel` после level-up вычисляется как разница соседних cumulative `Level.requiredExperience` thresholds.
 - По прежнему выбору пользователя приложение не запускалось; все hit areas и последовательности взаимодействий требуют ручной device-проверки.
 
+## Presentation Structure Amendment Verification
+
+Environment: Flutter 3.44.9 stable, Dart 3.12.2.
+
+- `dart format --set-exit-if-changed lib test` — passed, 83 files checked, 0 changed.
+- `flutter analyze` — passed, no issues found.
+- `flutter test` — passed, 8 existing data/domain tests; application/widget tests не добавлялись.
+- Static search подтвердил отсутствие приватных классов, наследующих `StatelessWidget` или `StatefulWidget`.
+- Каждый Dart-файл с Widget declaration содержит ровно один Widget-класс; приватные `State` и `CustomPainter` остаются рядом с владельцем.
+- Все route-level classes находятся в `presentation/pages/`; старые `*Screen` symbols/files и прежние flat imports отсутствуют.
+- При первой проверке data test обнаружил stale expectation: premium mock task имеет progress `8 / 10` и ещё не claimable. Assertion приведён к фактическому mock contract (`progress == 8`, `canClaimExperience == false`), application behavior не менялось.
+- Runtime/device запуск не выполнялся: рефакторинг структурный, а навигация Stage 7 всё ещё ожидает ручной проверки.
+
 ## Not Run
 
 - iOS build/device run — не выполнялся.
 - Автоматическое screenshot/RMSE comparison purchased/reward и maximum-level states — не выполнялось; состояния подтверждены пользователем вручную.
 - Runtime/device-проверка Stage 6 animations — не выполнялась; оставлена пользователю.
 - Runtime/device-проверка Stage 6 button mechanics — не выполнялась; оставлена пользователю.
+- Runtime/device-проверка Stage 7 routes после presentation structure amendment — не выполнялась.
 
 ## Future QA Focus
 
@@ -148,7 +162,6 @@ Stage 6 interaction amendment:
 
 - Маленькие vector-only icons (crown, task, timer, gift, progress marker) восстановлены Flutter primitives и могут не совпадать с исходными Figma vectors на уровне отдельных пикселей.
 - Flutter blur/shadow rasterization имеет небольшие отличия от Figma effects; сохранены размеры и визуальная интенсивность после device comparison.
-- Корневой route работает через `go_router`; Tasks route пока отсутствует.
 - Task content/pager auto-rotation намеренно не добавлена: alternative content variants не зафиксированы, а выдумывание новых данных вышло бы за Stage 6.
-- Task action/navigation остаётся Stage 7; root Close неактивен, потому что корневому route не задан parent destination и принудительное закрытие приложения было бы неподтверждённым поведением.
+- Полноценный Tasks UI не реализован; required route использует минимальный placeholder и ожидает ручной device-check.
 - Widget/Cubit tests отсутствуют намеренно в соответствии с текущей testing policy.

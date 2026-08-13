@@ -2,66 +2,25 @@ import 'package:battle_pass/src/core/navigation/app_route_paths.dart';
 import 'package:battle_pass/src/features/battle_pass/application/cubit/battle_pass_cubit/battle_pass_cubit.dart';
 import 'package:battle_pass/src/features/battle_pass/domain/battle_pass_season.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_pass_assets.dart';
-import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_pass_design.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/model/battle_pass_view_state.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_background.dart';
-import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_demo_scenario_control.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_header.dart';
-import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_hero.dart';
-import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_premium_panel.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_pressable.dart';
-import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_rewards.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_sidebar.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_state_transition.dart';
-import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_task_card.dart';
+import 'package:battle_pass/src/features/battle_pass/presentation/widgets/hero/battle_pass_hero.dart';
+import 'package:battle_pass/src/features/battle_pass/presentation/widgets/premium_panel/battle_pass_premium_panel.dart';
+import 'package:battle_pass/src/features/battle_pass/presentation/widgets/rewards/battle_pass_rewards.dart';
+import 'package:battle_pass/src/features/battle_pass/presentation/widgets/task_card/battle_pass_task_card.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class BattlePassScreen extends StatelessWidget {
-  const BattlePassScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return BattlePassSelector<
-      ({BattlePassSeason season, int rewardRailPage, String? selectedRewardId})
-    >(
-      selector: (state) => (
-        season: state.season,
-        rewardRailPage: state.rewardRailPage,
-        selectedRewardId: state.selectedRewardId,
-      ),
-      builder: (context, view) {
-        return BattlePassDemoScenarioControl(
-          child: Material(
-            color: BattlePassDesign.sidebarSystemBackdrop,
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.contain,
-                child: SizedBox(
-                  width: BattlePassDesign.canvasWidth,
-                  height: BattlePassDesign.canvasHeight,
-                  child: ClipRect(
-                    child: _BattlePassCanvas(
-                      season: view.season,
-                      rewardRailPage: view.rewardRailPage,
-                      selectedRewardId: view.selectedRewardId,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _BattlePassCanvas extends StatelessWidget {
-  const _BattlePassCanvas({
+class BattlePassCanvas extends StatelessWidget {
+  const BattlePassCanvas({
     required this.season,
     required this.rewardRailPage,
     required this.selectedRewardId,
+    super.key,
   });
 
   final BattlePassSeason season;

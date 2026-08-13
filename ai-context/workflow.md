@@ -30,10 +30,11 @@ Acceptance:
 
 Notes:
 
-- Stage 7 не начинать без явного одобрения пользователя после ручной проверки анимаций.
-- Сначала реализовать обязательный navigation fallback; полноценный Figma Tasks screen не должен снижать качество primary screen.
+- Обязательный navigation fallback уже присутствует в текущем коде; Stage 7 остаётся незавершённой до ручной проверки и явного stage checkpoint.
+- Полноценный Figma Tasks screen не реализовывать без отдельного решения: минимальный Tasks placeholder уже покрывает required scope.
 - Текущий long-press demo control и Stage 6 motion должны сохраниться без изменений.
 - По текущей project policy application/Cubit/widget tests не добавляются; automated tests остаются только в data/domain.
+- Presentation structure amendment переносит route-level UI в `pages/` и хранит каждый Widget-класс в отдельном файле; стадия от этого не продвигается.
 
 ## Completed Stages
 

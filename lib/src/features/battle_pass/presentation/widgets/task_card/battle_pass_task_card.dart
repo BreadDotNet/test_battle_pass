@@ -2,7 +2,8 @@ import 'package:battle_pass/src/features/battle_pass/domain/battle_pass_season.d
 import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_pass_assets.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_pass_design.dart';
 import 'package:battle_pass/src/features/battle_pass/presentation/model/battle_pass_view_state.dart';
-import 'package:battle_pass/src/features/battle_pass/presentation/widgets/battle_pass_pressable.dart';
+import 'package:battle_pass/src/features/battle_pass/presentation/widgets/task_card/battle_pass_task_action.dart';
+import 'package:battle_pass/src/features/battle_pass/presentation/widgets/task_card/battle_pass_task_pager.dart';
 import 'package:flutter/material.dart';
 
 class BattlePassTaskCard extends StatelessWidget {
@@ -141,14 +142,14 @@ class BattlePassTaskCard extends StatelessWidget {
             top: 256,
             width: 320,
             height: 8,
-            child: _TaskPager(),
+            child: BattlePassTaskPager(),
           ),
           Positioned(
             left: 40,
             top: 290,
             width: 320,
             height: 74,
-            child: _TaskAction(
+            child: BattlePassTaskAction(
               isMaximumLevel: isMaximumLevel,
               hasAvailableReward: hasAvailableReward,
               canClaimTaskExperience: task.canClaimExperience,
@@ -159,146 +160,6 @@ class BattlePassTaskCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _TaskAction extends StatelessWidget {
-  const _TaskAction({
-    required this.isMaximumLevel,
-    required this.hasAvailableReward,
-    required this.canClaimTaskExperience,
-    required this.taskExperienceClaimed,
-    required this.onOpenTasks,
-    required this.taskId,
-    required this.onClaimTaskExperience,
-  });
-
-  final bool isMaximumLevel;
-  final bool hasAvailableReward;
-  final bool canClaimTaskExperience;
-  final bool taskExperienceClaimed;
-  final String taskId;
-  final VoidCallback onOpenTasks;
-  final ValueChanged<String> onClaimTaskExperience;
-
-  @override
-  Widget build(BuildContext context) {
-    if (isMaximumLevel) {
-      return BattlePassPressable(
-        semanticLabel: taskExperienceClaimed
-            ? 'Опыт задания получен'
-            : !canClaimTaskExperience
-            ? 'Задание ещё не выполнено'
-            : 'Забрать опыт задания',
-        onPressed: canClaimTaskExperience
-            ? () => onClaimTaskExperience(taskId)
-            : null,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: taskExperienceClaimed
-                  ? const [Color(0xFF3A7350), Color(0xFF315F43)]
-                  : const [Color(0xFF56B877), Color(0xFF449660)],
-            ),
-            borderRadius: BorderRadius.circular(30),
-          ),
-          child: Center(
-            child: Text(
-              taskExperienceClaimed
-                  ? 'Опыт получен'
-                  : canClaimTaskExperience
-                  ? 'Забрать опыт'
-                  : 'Задание не выполнено',
-              style: BattlePassDesign.medium26(),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return BattlePassPressable(
-      semanticLabel: 'Открыть задания',
-      onPressed: onOpenTasks,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: BattlePassDesign.primaryText.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.assignment_turned_in_outlined,
-                  size: 30,
-                  color: BattlePassDesign.primaryText,
-                ),
-                const SizedBox(width: 16),
-                Text('Задания', style: BattlePassDesign.medium26()),
-              ],
-            ),
-            if (hasAvailableReward)
-              const Positioned(right: 10, top: -5, child: _AttentionBadge()),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AttentionBadge extends StatelessWidget {
-  const _AttentionBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.rotate(
-      angle: 0.12,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFC431),
-          borderRadius: BorderRadius.circular(9),
-          boxShadow: const [
-            BoxShadow(color: Color(0x99FF8A00), blurRadius: 12),
-          ],
-        ),
-        child: SizedBox(
-          width: 32,
-          height: 34,
-          child: Center(
-            child: Text(
-              '!',
-              style: BattlePassDesign.semibold36(BattlePassDesign.darkText),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TaskPager extends StatelessWidget {
-  const _TaskPager();
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: List.generate(
-        5,
-        (index) => DecoratedBox(
-          decoration: BoxDecoration(
-            color: BattlePassDesign.primaryText.withValues(
-              alpha: index == 0 ? 0.6 : 0.1,
-            ),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: const SizedBox(width: 54, height: 8),
-        ),
       ),
     );
   }

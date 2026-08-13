@@ -174,15 +174,15 @@ Status: accepted
 
 Context:
 
-Задание требует навигацию, но сейчас существует только один реализованный экран, а Tasks route относится к будущей workflow-стадии.
+Задание требует навигацию, а текущий Stage 7 код содержит обязательный Tasks fallback и небольшие secondary destinations для интерактивных controls.
 
 Decision:
 
-Использовать `go_router` 17.5.0 напрямую через один `createRouter()` и `MaterialApp.router`. Пока зарегистрировать только `/`; custom route hierarchy, typed route code generation и преждевременный Tasks route не добавлять.
+Использовать `go_router` 17.5.0 напрямую через один `createRouter()` и `MaterialApp.router`. Корневой `/` route владеет `BattlePassProvider`; `/tasks`, `/battle-pass-closed` и `/host-feature/:featureId` остаются простыми самостоятельными routes без custom hierarchy и typed route code generation.
 
 Reason:
 
-Router lifecycle и будущая навигационная boundary уже определены, но объём остаётся пропорциональным текущему состоянию приложения.
+Router lifecycle и Cubit ownership остаются явными, а secondary destinations покрывают фактические interactions без лишней route infrastructure.
 
 ## D012 — Standardize Cubit ownership and presentation API
 
@@ -202,9 +202,6 @@ Reason:
 
 ## Pending Decisions
 
-Следующие решения остаются открытыми после Stage 6:
-
-- path и route composition для экрана «Задания»;
 - реализация optional полноценного экрана «Задания».
 
 ## D013 — Use a fixed Figma canvas and preserved composite artwork
@@ -286,3 +283,19 @@ Decision:
 Reason:
 
 Так кнопки демонстрируют Cubit responsibility и реальные coherent data transitions без набора несвязанных UI booleans. Pure season operations остаются тестируемыми, а selection/viewport не загрязняют server contract.
+
+## D018 — Separate pages and named widgets by file
+
+Status: accepted
+
+Context:
+
+После реализации primary и secondary UI несколько presentation-файлов содержали крупные композиции и множество приватных Widget-классов; один reward rail вырос более чем до тысячи строк.
+
+Decision:
+
+Route-level классы хранить в `presentation/pages/` и именовать `*Page`. Каждый именованный `StatelessWidget`/`StatefulWidget` хранить в отдельном файле как публичный feature-prefixed класс. Небольшие общие widgets оставлять в `widgets/`, а hero, premium panel, rewards и task card группировать в одноимённых подкаталогах. Приватные `State`, `CustomPainter` и локальные helpers могут оставаться рядом с единственным владельцем.
+
+Reason:
+
+Так presentation tree легче просматривать и изменять по компонентам, при этом структура не вводит barrel exports, новые dependencies или дополнительные runtime abstractions.

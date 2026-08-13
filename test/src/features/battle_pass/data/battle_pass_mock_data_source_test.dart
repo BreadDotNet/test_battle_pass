@@ -18,7 +18,8 @@ void main() {
     expect(_currentReward(free, 'premium').status, RewardStatus.locked);
     expect(premium.premium.isPurchased, isTrue);
     expect(premium.progress.currentLevel, 4);
-    expect(premium.featuredTask.canClaimExperience, isTrue);
+    expect(premium.featuredTask.progress, 8);
+    expect(premium.featuredTask.canClaimExperience, isFalse);
     expect(_currentReward(premium, 'premium').status, RewardStatus.available);
     expect(maximum.progress.hasReachedMaxLevel, isTrue);
     expect(maximum.featuredTask.rewardExperience, 250);

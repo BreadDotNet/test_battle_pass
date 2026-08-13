@@ -3,8 +3,8 @@ import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class TasksScreen extends StatelessWidget {
-  const TasksScreen({super.key});
+class TasksPage extends StatelessWidget {
+  const TasksPage({super.key});
 
   void _goBack(BuildContext context) {
     if (context.canPop()) {

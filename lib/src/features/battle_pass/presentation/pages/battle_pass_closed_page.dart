@@ -3,8 +3,8 @@ import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class BattlePassClosedScreen extends StatelessWidget {
-  const BattlePassClosedScreen({super.key});
+class BattlePassClosedPage extends StatelessWidget {
+  const BattlePassClosedPage({super.key});
 
   void _openBattlePass(BuildContext context) {
     if (context.canPop()) {

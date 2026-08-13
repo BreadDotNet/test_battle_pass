@@ -33,17 +33,18 @@ Implemented:
 - level-up CTA повышает уровень, обновляет progress/markers и открывает rewards нового уровня;
 - карточки наград выбираются, single claim и claim-all меняют их статус с визуальным feedback;
 - стрелки переключают две позиции reward rail, а повторный выбор demo scenario сбрасывает локальные изменения.
+- route-level UI перенесён в `presentation/pages/`, а каждый именованный Widget-класс находится в отдельном публичном feature-файле;
+- обязательный Tasks route, screen/system back, Close fallback и sidebar fallback destinations присутствуют в текущем коде.
 
 Pending:
 
-- ручная device-проверка плавности Stage 6 пользователем.
-- Tasks action/navigation и осмысленное поведение root Close.
+- ручная device-проверка плавности Stage 6 и навигации Stage 7 пользователем.
 
 ## Tasks
 
-Status: not started
+Status: required minimum implemented; manual verification pending
 
-Required minimum:
+Implemented minimum:
 
 - переход с главного экрана;
 - как минимум пустой экран;

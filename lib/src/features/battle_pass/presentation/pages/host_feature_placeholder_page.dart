@@ -3,8 +3,8 @@ import 'package:battle_pass/src/features/battle_pass/presentation/design/battle_
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class HostFeaturePlaceholderScreen extends StatelessWidget {
-  const HostFeaturePlaceholderScreen({required this.featureId, super.key});
+class HostFeaturePlaceholderPage extends StatelessWidget {
+  const HostFeaturePlaceholderPage({required this.featureId, super.key});
 
   final String featureId;
 

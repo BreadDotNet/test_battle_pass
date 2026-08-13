@@ -275,7 +275,7 @@ Stage 6 interaction amendment (inferred demo behavior, not extracted product rul
 - claimable large rewards expose `Забрать`; selected cards use the documented light stroke, and claimed cards collapse to their claimed presentation;
 - max-level secondary action claims every remaining available reward;
 - rail arrows switch between two windows by one documented `234 px` reward step;
-- task action/navigation remains Stage 7; Close stays visually static until a valid parent destination exists.
+- task action/navigation and Close destinations were deferred from Stage 6; current Stage 7 code routes them to minimal fallback pages without changing their Figma geometry.
 
 ## Ambiguities, Assumptions and Clarification Queue
 
@@ -302,4 +302,4 @@ User-editable clarification queue:
 
 ## Stage Boundary
 
-Stage 3 contained documentation and exported visual material only. Stage 4 implemented the static `premium not purchased` Flutter composition. Stage 5 bound all three required runtime scenarios to production-facing season data and added a hidden long-press demo selector. Stage 6 added regional state dissolves, animated reward progress and Figma-timed glow loops without changing product state. Tasks navigation remains for Stage 7.
+Stage 3 contained documentation and exported visual material only. Stage 4 implemented the static `premium not purchased` Flutter composition. Stage 5 bound all three required runtime scenarios to production-facing season data and added a hidden long-press demo selector. Stage 6 added regional state dissolves, animated reward progress and Figma-timed glow loops without changing product state. Current Stage 7 code contains the required minimal Tasks navigation; the optional full Tasks design remains out of scope.
